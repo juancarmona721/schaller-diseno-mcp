@@ -15,6 +15,7 @@ import fichas
 import metricas
 import salud
 import guia_diseno
+import indice_biblioteca
 import medidas
 import motor_ubicacion
 import operaciones
@@ -38,6 +39,7 @@ _RAIZ_USUARIO = Path.home() / ".schaller-diseno"
 RUTA_AJUSTES = Path(os.environ.get("SCHALLER_AJUSTES") or _RAIZ_USUARIO / "ajustes.json")
 RUTA_USO = Path(os.environ.get("SCHALLER_USO") or _RAIZ_USUARIO / "logs" / "uso.jsonl")
 RUTA_CONEXION = Path(os.environ.get("SCHALLER_CONEXION") or _RAIZ_USUARIO / "estado_conexion.json")
+RUTA_INDICE = Path(os.environ.get("SCHALLER_INDICE") or _RAIZ_USUARIO / "indice_biblioteca.json")      # indice local de la biblioteca (el compartido va en el repo)
 RUTA_OPERACIONES = Path(os.environ.get("SCHALLER_OPERACIONES") or _RAIZ_USUARIO / "operaciones")      # diario de operaciones de escritura
 
 
@@ -1076,6 +1078,8 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
     junto. CAMBIAR EL PRODUCTO de una posicion ya colocada (p. ej. Moon 60 en vez de Simbiosis): repite el item con el producto nuevo y reemplazar=True;
     el MCP retira SOLO la pieza anterior si es suya (marcada) y coloca la nueva. Sin reemplazar=True la posicion queda como `cambiadas` y no se
     toca ni se apila nada. NO preguntes ni pidas ensayo: decide y ejecuta con ejecutar=True; informa supuestos y omitidos al final. Planos grandes: pide `confirmacion` (codigo de la linea de comandos de AutoCAD) salvo que ajustes(modo_prueba=True).
+    PRODUCTO: la clave del catalogo (cctevo58, simbiosis...) O el nombre de CUALQUIER bloque de la biblioteca ("Magia", "Mira R", "Umasi S 40"): si no esta en el catalogo
+    se busca en el indice de la biblioteca, se importa solo (si falta en el plano) y se escala midiendo (no hace falta insertar_bloques). Usa buscar_bloque para ver los candidatos.
     Devuelve, por item, estado (ok/omitido), cuantas piezas, avisos y motivo; y los totales por producto.
     """
     if (off := _escritura_off()):
@@ -1102,6 +1106,7 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
     claves_item = {"receta", "anfitrion", "opciones", "cerca_de", "diseno_id"}
     items = [({**{k: v for k, v in it.items() if k in claves_item},
                "opciones": {**{k: v for k, v in it.items() if k not in claves_item}, **(it.get("opciones") or {})}} if isinstance(it, dict) else it) for it in items]
+    items, del_indice, avisos_indice = _resolver_productos_del_indice(items)    # productos fuera del catalogo fijo: se buscan en el indice de la biblioteca
     hosts_ctx = list(ctx.get("hosts", []))
     if any(isinstance(it, dict) and _RX_RECINTO.match(str(it.get("anfitrion") or "")) for it in items):      # "recinto N": un recinto del escaneo como anfitrion
         rz = _zonas_del_plano()
@@ -1168,6 +1173,10 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
         return {**resumen, "ok": False, "error": "demasiados_objetos", "detalle": "Mas de 400 piezas en una llamada: divide el lote."}
     r, op_id = _insertar_con_operacion(t, ctx.get("plano") or "", todas, existentes_dibujo, ejecutar, confirmacion, u, reemplazos)
     extra = {**pista_cambio}
+    if del_indice:
+        extra["productos_de_la_biblioteca"] = del_indice
+    if avisos_indice:
+        extra["avisos_productos"] = avisos_indice
     if reemplazos:
         extra["reemplazos"] = {"piezas_a_retirar" if not ejecutar else "retiradas": len(reemplazos),
                                **({"no_retiradas": (r.get("reemplazos") or {}).get("no_retirados")} if (r.get("reemplazos") or {}).get("no_retirados") else {})}
@@ -1429,7 +1438,7 @@ def comparar_biblioteca(destino_contiene: str | None = None, origen_contiene: st
     No modifica ningun dibujo.
     """
     r = acad.importar_simbolos(
-        {"origen_contiene": origen_contiene, "destino_contiene": destino_contiene, "comparar": True,
+        {"origen_contiene": origen_contiene, "destino_contiene": destino_contiene, "comparar": True, "nombres_indice": _nombres_indice(),
          "mostrar_solo_en_plano": bool(mostrar_solo_en_plano)},
         timeout_s=_tiempos()["timeout_s"], timeout_importar_s=float(CFG.get("simbolos", {}).get("timeout_importar_s", 300)))
     return r
@@ -1456,7 +1465,7 @@ def importar_biblioteca(destino_contiene: str | None = None, origen_contiene: st
     if (off := _escritura_off()):
         return off
     r = acad.importar_simbolos(
-        {"origen_contiene": origen_contiene, "destino_contiene": destino_contiene, "nombres": [str(n) for n in nombres] if nombres else None, "como_esta": True,
+        {"origen_contiene": origen_contiene, "destino_contiene": destino_contiene, "nombres": [str(n) for n in nombres] if nombres else None, "nombres_indice": _nombres_indice(), "como_esta": True,
          "solo_con_ficha": bool(solo_con_ficha), "ejecutar": bool(ejecutar),
          "max_objetos": int(_escritura().get("max_objetos_dibujo", 300)), "confirmacion": confirmacion},
         timeout_s=_tiempos()["timeout_s"], timeout_importar_s=float(CFG.get("simbolos", {}).get("timeout_importar_s", 300)))
@@ -1468,6 +1477,99 @@ def importar_biblioteca(destino_contiene: str | None = None, origen_contiene: st
     aviso = {} if ejecutar else {"aviso": "ENSAYO: no se modifico nada. Repite con ejecutar=True."}
     return {"ok": True, "ejecutado": r["ejecutado"], "dibujo_grande": r.get("dibujo_grande"), "resumen": resumen,
             "fallos": {n: v for n, v in r["simbolos"].items() if v.get("estado") == "fallo"}, "avisos": r["avisos"], **aviso}
+
+
+def _nombres_indice() -> list[str] | None:
+    """Nombres de bloque del indice (para reconocer la biblioteca por su contenido aunque el archivo se llame distinto)."""
+    n = indice_biblioteca.nombres(indice_biblioteca.cargar(RUTA_INDICE))
+    return n or None
+
+
+@mcp.tool()
+def buscar_bloque(texto: str, cuantos: int = 5) -> dict:
+    """SOLO LECTURA, INSTANTANEA (~2 ms, no consulta AutoCAD): busca en el INDICE de la biblioteca de bloques por nombre, marca o rotulo.
+
+    Usala SIEMPRE que el usuario nombre un producto (Mira R, CCTE 78, Cathode, Umasi S, Louis XIV, Magia...) antes de decir que no existe: el catalogo de
+    ubicacion es corto, la biblioteca tiene unos 200 bloques. Tolera mayusculas, tildes, guiones bajos, espacios y nombres abreviados ('ccte 78' halla
+    'CCTEvo ..._78_Targetti'; 'simbiosi' halla 'Simbiosis'). Devuelve los mejores `cuantos` con nombre exacto del bloque, marca, capa y tamano real en metros.
+    Si trae varios parecidos (p. ej. variantes 40 / 50 o Architectural / Downlight), elige el mas probable y dilo en una frase; no interrumpas el trabajo.
+    `parcial: true` = solo casa una parte de lo escrito. Si no hay indice, dice como crearlo (indexar_biblioteca).
+    """
+    idx = indice_biblioteca.cargar(RUTA_INDICE)
+    if idx is None:
+        return {"ok": False, "error": "sin_indice",
+                "detalle": "Aun no hay indice de la biblioteca. Abre la biblioteca de bloques en AutoCAD y usa indexar_biblioteca (una sola vez)."}
+    r = indice_biblioteca.buscar(idx, texto, max(1, min(int(cuantos), 15)))
+    return {"ok": True, "total": len(r), "bloques": r, "indice": idx["origen_indice"], "bloques_en_indice": len(idx["bloques"]),
+            **({} if r else {"aviso": "Nada casa con ese texto. Prueba con otra palabra (marca o modelo) o dile al usuario con que nombre aparece el producto."})}
+
+
+@mcp.tool()
+def indexar_biblioteca(origen_contiene: str | None = None, completo: bool = False) -> dict:
+    """SOLO LECTURA DE AUTOCAD: lee la biblioteca de bloques y guarda/actualiza su INDICE para buscar_bloque. No modifica ningun dibujo; escribe el indice en
+    la carpeta del usuario (no en el repo).
+
+    La biblioteca se reconoce por sus BLOQUES, no por el nombre del archivo: si origen_contiene se omite (o no coincide), se usa el documento abierto que
+    tiene los bloques del indice. Es INCREMENTAL: compara los nombres con el indice y lee solo los bloques nuevos (quita los que ya no estan); si nada
+    cambio, no recorre el dibujo y responde en un instante. completo=True rehace todo (solo si sospechas que el indice esta mal)."""
+    actual = indice_biblioteca.cargar(RUTA_INDICE)
+    previos = None if (completo or actual is None) else indice_biblioteca.nombres(actual)
+    r = acad.importar_simbolos({"indexar": True, "origen_contiene": origen_contiene, "nombres_indice": indice_biblioteca.nombres(actual) if actual else None,
+                                "conocidos": previos},
+                               timeout_s=_tiempos()["timeout_s"], timeout_importar_s=float(CFG.get("simbolos", {}).get("timeout_importar_s", 300)))
+    if not r.get("ok"):
+        return r
+    if r.get("sin_cambios"):
+        return {"ok": True, "sin_cambios": True, "bloques": len(r["nombres"])}
+    nuevo = indice_biblioteca.fusionar(None if completo else actual, r)
+    indice_biblioteca.guardar(indice_biblioteca.preparar(nuevo), RUTA_INDICE)
+    return {"ok": True, "bloques": nuevo["total"], "nuevos": len(r.get("bloques", [])), "con_ficha": sum(1 for b in nuevo["bloques"] if b.get("con_ficha")),
+            "unidad_m": nuevo.get("unidad_m")}
+
+
+# Marcas cuyo bloque es de AUDIO (el resto se ubica en iluminacion). Un bloque del indice que no estaba en el catalogo fijo usa esta regla para su capa.
+_MARCAS_AUDIO = {"kef", "sonance", "bowers", "wilkins", "sonos"}
+
+
+def _resolver_productos_del_indice(items: list) -> tuple[list, dict, list]:
+    """Para cada item, si `producto` / `tira` no es del catalogo fijo, lo busca en el INDICE de la biblioteca y lo registra con su tamano real.
+
+    Devuelve (items, {pedido: bloque_elegido}, avisos). Si no hay indice o no casa, deja el valor tal cual (el motor explicara que no lo conoce).
+    """
+    idx = None
+    hallados, avisos = {}, []
+    for it in items:
+        ops = it.get("opciones") if isinstance(it, dict) else None
+        if not isinstance(ops, dict):
+            continue
+        for campo in ("producto", "tira"):
+            v = ops.get(campo)
+            if not isinstance(v, str) or not v.strip():
+                continue
+            clave = motor_ubicacion.ALIAS_PRODUCTOS.get(v.strip().lower(), v.strip().lower())
+            if clave in motor_ubicacion.PRODUCTOS:
+                continue
+            if v in hallados:
+                ops[campo] = hallados[v]["clave"]
+                continue
+            if idx is None:
+                idx = indice_biblioteca.cargar(RUTA_INDICE) or False
+            if not idx:
+                continue
+            r = indice_biblioteca.buscar(idx, v, 3)
+            if not r or r[0]["parcial"]:
+                avisos.append(f"'{v}': no hay un bloque que case en la biblioteca (usa buscar_bloque con otra palabra).")
+                continue
+            b = r[0]
+            tam = max(b["tam_m"]) if b.get("tam_m") else None
+            capa = "SCH_AUDIO" if str(b.get("marca", "")).casefold() in _MARCAS_AUDIO else "SCH_ILUMINACION"
+            c = motor_ubicacion.registrar_producto(re.sub(r"[^a-z0-9]+", "_", b["nombre"].casefold()).strip("_"), b["nombre"], capa, tam)
+            hallados[v] = {"clave": c, "bloque": b["nombre"]}
+            ops[campo] = c
+            if len(r) > 1 and not r[1]["parcial"]:
+                otros = ", ".join(x["nombre"] for x in r[1:] if not x["parcial"])
+                avisos.append(f"'{v}' casa con varios bloques; use '{b['nombre']}' (tambien: {otros}).")
+    return items, {k: v["bloque"] for k, v in hallados.items()}, avisos
 
 
 def _accesorios() -> list[dict]:

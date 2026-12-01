@@ -39,6 +39,15 @@ TAM_M = {"cctevo58": 0.2685, "cctevo160": 0.4147, "l7": 0.3294, "simbiosis": 0.7
 # biblioteca incompleta). Circulos [dx, dy, radio] en METROS, centrados en el origen. SIMBIOSIS: 0.55 x 0.40 m (medido del plano aprobado).
 DEFINICIONES_INTERNAS: dict = {}   # {nombre_de_bloque: {"circulos": [[dx, dy, radio], ...]}}; vacio: la biblioteca corregida trae todo
 
+def registrar_producto(clave: str, bloque: str, capa: str = "SCH_ILUMINACION", tam_m: float | None = None, descripcion: str = "") -> str:
+    """Suma al catalogo (solo esta sesion) un bloque de la biblioteca que no estaba en la lista fija. Su escala sale de MEDIRLO al insertarlo
+    (tam_m = tamano real esperado en m, del indice): no se asume que la biblioteca este en mm ni el plano en m. Devuelve la clave."""
+    PRODUCTOS.setdefault(clave, {"bloque": bloque, "capa": capa, "descripcion": descripcion or bloque, "del_indice": True})
+    if tam_m:
+        TAM_M.setdefault(clave, float(tam_m))
+    return clave
+
+
 CAPAS_COLOR = {"SCH_ILUMINACION": 4, "SCH_AUDIO": 6}
 ALTURA_ROTULO = 0.035
 TOL_DUPLICADO = 0.30          # m: mismo bloque a menos de esto de una posicion = ya esta puesto (evita luces "casi duplicadas")
@@ -190,7 +199,7 @@ def colocacion(producto: str, x: float, y: float, rot: float = 0.0, etiquetar: b
         raise ErrorUbicacion(f"Producto '{producto}' no esta en el catalogo. Opciones: {', '.join(sorted(PRODUCTOS))}.")
     p = PRODUCTOS[producto]
     c = {"producto": producto, "bloque": p["bloque"], "x": round(x, 3), "y": round(y, 3), "rot": round(rot, 5),
-         "capa": p["capa"], "escala": pd.obtener_escala_bloque(p["bloque"]), "ancla": p.get("ancla", "insercion"),
+         "capa": p["capa"], "escala": p.get("escala") or pd.obtener_escala_bloque(p["bloque"]), "ancla": p.get("ancla", "insercion"),
          "tam_m": TAM_M.get(producto)}
     if nota:
         c["nota"] = nota

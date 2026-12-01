@@ -187,6 +187,110 @@ def nombres_con_ficha(origen):
     return sorted(orden, key=str.casefold)
 
 
+def firma_nombres(nombres) -> str:
+    """Resumen corto de los nombres de bloque (para saber si la biblioteca cambio sin releerla)."""
+    import hashlib
+    return hashlib.sha1("|".join(sorted(n.casefold() for n in nombres)).encode("utf-8")).hexdigest()[:12]
+
+
+def detectar_biblioteca(docs, nombres_ref, excluir=None, minimo=0.7, muestra=40):
+    """(doc, None) del documento abierto que tiene la mayoria de los bloques del indice, sin importar como se llame el archivo.
+
+    Mira solo una muestra repartida de nombres (rapido). (None, mensaje) si ninguno llega al minimo o si hay empate.
+    """
+    if not nombres_ref:
+        return None, "No hay indice para reconocer la biblioteca por su contenido."
+    paso = max(1, len(nombres_ref) // muestra)
+    ref = nombres_ref[::paso][:muestra]
+    puntajes = []
+    for d in docs:
+        if d is excluir:
+            continue
+        try:
+            hay = sum(1 for n in ref if existe(d.Blocks, n))
+        except Exception:
+            continue
+        puntajes.append((hay / len(ref), d))
+    puntajes.sort(key=lambda x: -x[0])
+    if not puntajes or puntajes[0][0] < minimo:
+        return None, "Ningun documento abierto tiene los bloques de la biblioteca (abre la biblioteca de bloques en AutoCAD)."
+    if len(puntajes) > 1 and puntajes[1][0] >= minimo and puntajes[1][0] == puntajes[0][0]:
+        return puntajes[0][1], None        # empate: la primera abierta; el servidor lo avisa porque ambas sirven
+    return puntajes[0][1], None
+
+
+def indexar(origen, limite_objetos=20000, conocidos=None):
+    """SOLO LECTURA: ficha de cada definicion de bloque de la biblioteca (para buscar por nombre sin volver a AutoCAD).
+
+    Por bloque: capa, escala tipica, tamano de la pieza colocada, posicion y handle de su ficha en el modelo (`con_ficha`) y el texto de sus
+    atributos. NO abre las definiciones de los bloques con ficha (el tamano sale de la pieza colocada): es lo que hacia lenta la lectura.
+    conocidos: nombres ya indexados; si se dan, solo se leen los NUEVOS (y si no hay nuevos no se recorre el modelo).
+    Siempre devuelve `nombres` (todos) y su `firma`, para detectar bloques nuevos o quitados.
+    """
+    nombres = nombres_de_biblioteca(origen)
+    firma = firma_nombres(nombres)
+    sabidos = {n.casefold() for n in (conocidos or [])}
+    nuevos = {n.casefold(): n for n in nombres if n.casefold() not in sabidos}
+    try:
+        unidad_m = UNIDAD_M.get(int(origen.GetVariable("INSUNITS")))
+    except Exception:
+        unidad_m = None
+    base = {"ok": True, "unidad_m": unidad_m, "nombres": nombres, "firma": firma}
+    if conocidos is not None and not nuevos:
+        return {**base, "sin_cambios": True, "total": len(nombres), "bloques": []}
+    colocados = {}
+    k = 0
+    for e in origen.ModelSpace:
+        k += 1
+        if k > limite_objetos:
+            break
+        try:
+            if e.ObjectName != "AcDbBlockReference":
+                continue
+            clave = str(e.EffectiveName).casefold()
+            if clave not in nuevos:
+                continue
+            c = colocados.setdefault(clave, {"usos": 0, "escalas": collections.Counter(), "capa": str(e.Layer), "caja": None, "textos": [], "handle": None, "pos": None})
+            c["usos"] += 1
+            c["escalas"][round(abs(float(e.XScaleFactor)), 6)] += 1
+            if c["caja"] is None:
+                mn, mx = e.GetBoundingBox()
+                c["caja"] = (mx[0] - mn[0], mx[1] - mn[1])
+                c["handle"] = str(e.Handle)
+                ip = e.InsertionPoint
+                c["pos"] = [round(float(ip[0]), 3), round(float(ip[1]), 3)]
+            if len(c["textos"]) < 3:
+                try:
+                    for a in e.GetAttributes():
+                        t = str(a.TextString).strip()
+                        if t and t not in c["textos"]:
+                            c["textos"].append(t)
+                except Exception:
+                    pass
+        except Exception:
+            continue
+    fichas = []
+    for clave, n in nuevos.items():
+        c = colocados.get(clave)
+        textos = list(c["textos"]) if c else []
+        tam_def = None
+        if not c:                                    # sin ficha no hay pieza colocada: hay que mirar la definicion
+            try:
+                ents = list(origen.Blocks.Item(n))
+                w, h, _, _ = _medidas([x for x in ents if str(x.ObjectName) not in ("AcDbText", "AcDbMText", "AcDbAttributeDefinition")])
+                tam_def = None if w is None else [float(f"{w:.4g}"), float(f"{h:.4g}")]
+            except Exception:
+                pass
+        f = {"nombre": n, "con_ficha": bool(c), "tam_definicion": tam_def, "textos": textos}
+        if c:
+            esc = c["escalas"].most_common(1)[0][0]
+            tc = [float(f"{c['caja'][0]:.4g}"), float(f"{c['caja'][1]:.4g}")] if c["caja"] else None
+            f.update({"capa": c["capa"], "usos": c["usos"], "escala_tipica": esc, "tam_colocado": tc, "handle": c["handle"], "posicion": c["pos"],
+                      "tam_definicion": [round(v / esc, 4) for v in tc] if (tc and esc) else None})
+        fichas.append(f)
+    return {**base, "total": len(nombres), "bloques": fichas}
+
+
 def padres_primero(origen, nombres):
     """Reordena para copiar PRIMERO los bloques que contienen a otros y DESPUES los bloques anidados.
 
@@ -303,6 +407,25 @@ def main():
         activo = app.ActiveDocument
     except Exception:
         return {"ok": False, "error": "autocad_no_abierto", "detalle": "No encontre AutoCAD abierto."}
+    if args.get("indexar"):                       # solo lectura de UNA biblioteca (sin destino)
+        origen, err = None, None
+        if args.get("origen_contiene"):
+            origen, err = elegir_doc(docs, args["origen_contiene"])
+        if origen is None:                        # sin nombre (o no coincide): se reconoce por su contenido
+            origen, err2 = detectar_biblioteca(docs, args.get("nombres_indice") or [])
+            if origen is None and not (args.get("nombres_indice") or args.get("origen_contiene")):
+                # sin indice ni nombre: solo una biblioteca Schaller abierta (por su nombre); NUNCA el dibujo activo, que puede ser el plano
+                cand = [d for d in docs if "bloquesschaller" in re.sub(r"[^a-z0-9]", "", str(d.Name).casefold())]
+                if len(cand) == 1:
+                    origen = cand[0]
+                else:
+                    err2 = f"Hay {len(cand)} bibliotecas abiertas que se llamen 'bloques schaller'; indica un fragmento de su nombre (origen_contiene)."
+            if origen is None:
+                return {"ok": False, "error": "origen_no_valido", "detalle": err2 if not err else err}
+        try:
+            return {**indexar(origen, int(args.get("limite_objetos", 20000)), args.get("conocidos")), "biblioteca_usada": str(origen.Name)}
+        except Exception as e:
+            return {"ok": False, "error": "fallo_al_indexar", "detalle": f"{type(e).__name__}: {e}"}
     if args.get("destino_contiene"):
         destino, err = elegir_doc(docs, args["destino_contiene"])
     else:
@@ -310,6 +433,9 @@ def main():
     if err:
         return {"ok": False, "error": "destino_no_valido", "detalle": err}
     origen, err = elegir_doc(docs, args["origen_contiene"], excluir=destino)
+    if err and args.get("nombres_indice"):        # el nombre del archivo no coincide: se reconoce la biblioteca por sus bloques
+        origen, err2 = detectar_biblioteca(docs, args["nombres_indice"], excluir=destino)
+        err = None if origen is not None else err2
     if err:
         return {"ok": False, "error": "origen_no_valido", "detalle": err}
     try:

@@ -38,6 +38,8 @@ LO QUE EL USUARIO NOMBRA, LO ENCUENTRAS TU
 - Si pide ubicar en "la isla", "la cama", "la cocina": encuentralo tu con escanear_zonas, listar_anfitriones (filtro por nombre o capa) y buscar_en_plano. NUNCA le pidas
   esquinas, coordenadas, que seleccione nada ni que te mire la pantalla: ya tienes el plano. Si no lo encuentras, di en una frase que no lo hallaste y pregunta SOLO el nombre
   con que aparece en el plano.
+- PRODUCTOS: si el usuario nombra uno (Mira R, CCTE 78, Cathode, Umasi S, Louis XIV, Magia...) busca el bloque con buscar_bloque (instantanea) ANTES de decir que no existe. El
+  catalogo de ubicacion es corto; la biblioteca tiene unos 200 bloques. Si hay variantes parecidas, elige la mas probable y dilo en una frase.
 - Para colocar productos usa ubicar_varios. insertar_bloques es solo para pruebas sueltas (queda en SCH_BLOQUES y quitar_colocaciones no lo cubre).
 - Si el producto no esta en el plano, traelo con importar_biblioteca(nombres=[solo los que vas a usar], ejecutar=True): tarda segundos. Sin nombres copia TODA la biblioteca
   y en un plano grande son minutos: no lo hagas.

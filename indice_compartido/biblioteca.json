@@ -1,0 +1,5208 @@
+{
+ "unidad_m": 0.001,
+ "firma": "7a3259e9f092",
+ "total": 218,
+ "bloques": [
+  {
+   "nombre": "35MM_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    147.5,
+    10.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "35MM"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    147.5,
+    10.0
+   ],
+   "handle": "1AE52",
+   "posicion": [
+    600.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Anagramma_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    75.99,
+    50.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Anagramma"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    75.99,
+    50.0
+   ],
+   "handle": "1AE64",
+   "posicion": [
+    2100.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Anima_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    90.0,
+    90.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Anima"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    90.0,
+    90.0
+   ],
+   "handle": "1AE76",
+   "posicion": [
+    3600.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Ante Litteram_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    85.54,
+    85.54
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Ante Litteram"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    85.54,
+    85.54
+   ],
+   "handle": "1AE88",
+   "posicion": [
+    5100.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Asintoto_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    400.0,
+    400.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Asintoto",
+    "1A407XX00"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    400.0,
+    400.0
+   ],
+   "handle": "1AE9A",
+   "posicion": [
+    6600.0,
+    -7855.546
+   ]
+  },
+  {
+   "nombre": "Banner_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    320.0,
+    171.4
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Banner"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    320.0,
+    171.4
+   ],
+   "handle": "1AEAC",
+   "posicion": [
+    8100.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Belladinotte_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    250.0,
+    70.39
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Belladinotte"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    250.0,
+    70.39
+   ],
+   "handle": "1AEBE",
+   "posicion": [
+    9600.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Bubka Bollard_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    150.0,
+    265.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Bubka Bollard"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    150.0,
+    265.5
+   ],
+   "handle": "1AED0",
+   "posicion": [
+    11100.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Bubka_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    551.5,
+    299.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Bubka",
+    "17390005"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    551.5,
+    299.3
+   ],
+   "handle": "1AEE2",
+   "posicion": [
+    12483.512,
+    -7845.582
+   ]
+  },
+  {
+   "nombre": "Bugia_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    115.0,
+    115.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Bugia"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    115.0,
+    115.0
+   ],
+   "handle": "1AEF4",
+   "posicion": [
+    14100.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Buio L_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    18.0,
+    1053.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Buio L"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    18.0,
+    1053.0
+   ],
+   "handle": "1AF06",
+   "posicion": [
+    15600.0,
+    -8182.046
+   ]
+  },
+  {
+   "nombre": "Buio Spot_Ceiling Spot_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    92.0,
+    108.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Buio Spot",
+    "Ceiling Spot"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    92.0,
+    108.0
+   ],
+   "handle": "1AF18",
+   "posicion": [
+    17100.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Buio Spot_Earth Spike_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    50.57,
+    108.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Buio Spot",
+    "Earth Spike"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    50.57,
+    108.3
+   ],
+   "handle": "1AF2A",
+   "posicion": [
+    18600.0,
+    -7805.546
+   ]
+  },
+  {
+   "nombre": "Buio Spot_Tree Strap_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    163.7,
+    169.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Buio Spot",
+    "Tree Strap"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    163.7,
+    169.3
+   ],
+   "handle": "1AF3C",
+   "posicion": [
+    20067.44,
+    -7827.231
+   ]
+  },
+  {
+   "nombre": "Buio Spot_Wall Bracket_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    42.0,
+    95.7
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Buio Spot",
+    "Wall Bracket"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    42.0,
+    95.7
+   ],
+   "handle": "1AF4E",
+   "posicion": [
+    600.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Buio_Trim_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    104.1,
+    104.1
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Buio",
+    "Trim"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    104.1,
+    104.1
+   ],
+   "handle": "1AF60",
+   "posicion": [
+    2100.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Buio_Trimless_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    104.1,
+    104.1
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Buio",
+    "Trimless"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    104.1,
+    104.1
+   ],
+   "handle": "1AF72",
+   "posicion": [
+    3600.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Calma S_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    100.0,
+    100.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Calma S"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    100.0,
+    100.0
+   ],
+   "handle": "1AF84",
+   "posicion": [
+    5100.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Calma T_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    180.0,
+    180.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Calma T"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    180.0,
+    180.0
+   ],
+   "handle": "1AF96",
+   "posicion": [
+    6600.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Calma Up&Down_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    100.0,
+    100.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Calma Up&Down"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    100.0,
+    100.0
+   ],
+   "handle": "1AFA8",
+   "posicion": [
+    8100.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Calma_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    180.0,
+    197.4
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Calma"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    180.0,
+    197.4
+   ],
+   "handle": "1AFBA",
+   "posicion": [
+    9600.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Calvino_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    500.0,
+    370.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Calvino",
+    "1A271XX00"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    500.0,
+    370.0
+   ],
+   "handle": "1AFCC",
+   "posicion": [
+    11100.0,
+    -10473.56
+   ]
+  },
+  {
+   "nombre": "Carroponte Calma S_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    100.0,
+    160.1
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Carroponte Calma S"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    100.0,
+    160.1
+   ],
+   "handle": "1AFDE",
+   "posicion": [
+    12600.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Carroponte Diffused Light_2M_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    26.0,
+    2004.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Carroponte Diffused Light",
+    "2M"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    26.0,
+    2004.0
+   ],
+   "handle": "1AFF0",
+   "posicion": [
+    14100.0,
+    -11290.746
+   ]
+  },
+  {
+   "nombre": "Carroponte Diffused Light_3M_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    26.0,
+    3004.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Carroponte Diffused Light",
+    "3M"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    26.0,
+    3004.0
+   ],
+   "handle": "1B002",
+   "posicion": [
+    15600.0,
+    -11790.746
+   ]
+  },
+  {
+   "nombre": "Carroponte Miss_25_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    25.0,
+    160.1
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Carroponte Miss",
+    "25"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    25.0,
+    160.1
+   ],
+   "handle": "1B014",
+   "posicion": [
+    17100.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Carroponte Spot_25_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    25.0,
+    161.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Carroponte Spot",
+    "25"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    25.0,
+    161.5
+   ],
+   "handle": "1B026",
+   "posicion": [
+    18600.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Carroponte Spot_35_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    35.0,
+    161.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Carroponte Spot",
+    "35"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    35.0,
+    161.5
+   ],
+   "handle": "1B038",
+   "posicion": [
+    20100.0,
+    -10438.546
+   ]
+  },
+  {
+   "nombre": "Carroponte Spot_45_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    45.0,
+    161.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Carroponte Spot",
+    "45"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    45.0,
+    161.5
+   ],
+   "handle": "1B04A",
+   "posicion": [
+    600.0,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "Cartesio_60_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    1071.0,
+    1068.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Cartesio",
+    "60"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1071.0,
+    1068.0
+   ],
+   "handle": "1B05C",
+   "posicion": [
+    2185.572,
+    -15406.82
+   ]
+  },
+  {
+   "nombre": "Cartesio_90_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    900.0,
+    900.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Cartesio",
+    "90"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    900.0,
+    900.0
+   ],
+   "handle": "1B06E",
+   "posicion": [
+    3771.144,
+    -15322.946
+   ]
+  },
+  {
+   "nombre": "Cathode_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    436.6,
+    222.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Cathode"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    436.6,
+    222.0
+   ],
+   "handle": "1B080",
+   "posicion": [
+    5112.868,
+    -15073.956
+   ]
+  },
+  {
+   "nombre": "CCTEvo Architectural_105_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    422.1,
+    196.5
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Architectural",
+    "105"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    422.1,
+    196.5
+   ],
+   "handle": "1ABED",
+   "posicion": [
+    441.437,
+    -1245.965
+   ]
+  },
+  {
+   "nombre": "CCTEvo Architectural_160_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    423.1,
+    243.2
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Architectural",
+    "160"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    423.1,
+    243.2
+   ],
+   "handle": "1ABFF",
+   "posicion": [
+    1966.435,
+    -1243.915
+   ]
+  },
+  {
+   "nombre": "CCTEvo Architectural_58_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    253.1,
+    178.3
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Architectural",
+    "58"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    253.1,
+    178.3
+   ],
+   "handle": "1AC11",
+   "posicion": [
+    3499.958,
+    -1262.654
+   ]
+  },
+  {
+   "nombre": "CCTEvo Architectural_78_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    293.7,
+    187.9
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Architectural",
+    "78"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    293.7,
+    187.9
+   ],
+   "handle": "1AC23",
+   "posicion": [
+    4989.166,
+    -1257.825
+   ]
+  },
+  {
+   "nombre": "CCTEvo Downlight_105_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    342.0,
+    196.5
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Downlight",
+    "105"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    342.0,
+    196.5
+   ],
+   "handle": "1AC35",
+   "posicion": [
+    6481.502,
+    -1245.965
+   ]
+  },
+  {
+   "nombre": "CCTEvo Downlight_160_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    343.0,
+    243.2
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Downlight",
+    "160"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    343.0,
+    243.2
+   ],
+   "handle": "1AC47",
+   "posicion": [
+    8006.5,
+    -1243.915
+   ]
+  },
+  {
+   "nombre": "CCTEvo Downlight_214_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    461.1,
+    273.6
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Downlight",
+    "214"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    461.1,
+    273.6
+   ],
+   "handle": "1AC59",
+   "posicion": [
+    9473.949,
+    -1232.706
+   ]
+  },
+  {
+   "nombre": "CCTEvo Downlight_38_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    175.5,
+    173.2
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Downlight",
+    "38"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    175.5,
+    173.2
+   ],
+   "handle": "1AC6B",
+   "posicion": [
+    11033.267,
+    -1265.594
+   ]
+  },
+  {
+   "nombre": "CCTEvo Downlight_58_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    173.0,
+    178.3
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Downlight",
+    "58"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    173.0,
+    178.3
+   ],
+   "handle": "1AC7D",
+   "posicion": [
+    12540.023,
+    -1262.654
+   ]
+  },
+  {
+   "nombre": "CCTEvo Downlight_78_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    213.5,
+    187.9
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Downlight",
+    "78"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    213.5,
+    187.9
+   ],
+   "handle": "1AC8F",
+   "posicion": [
+    14029.231,
+    -1257.825
+   ]
+  },
+  {
+   "nombre": "CCTEvo Extractable_125_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    497.2,
+    272.3
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Extractable",
+    "125"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    497.2,
+    272.3
+   ],
+   "handle": "1ACA1",
+   "posicion": [
+    15419.387,
+    -1268.139
+   ]
+  },
+  {
+   "nombre": "CCTEvo Extractable_162_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    483.0,
+    284.0
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Extractable",
+    "162"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    483.0,
+    284.0
+   ],
+   "handle": "1ACB3",
+   "posicion": [
+    16945.504,
+    -1255.007
+   ]
+  },
+  {
+   "nombre": "CCTEvo geometria_105 a 214_Targetti",
+   "con_ficha": false,
+   "tam_definicion": [
+    104.9,
+    104.5
+   ],
+   "textos": []
+  },
+  {
+   "nombre": "CCTEvo geometria_38_Targetti",
+   "con_ficha": false,
+   "tam_definicion": [
+    0.003365,
+    0.003365
+   ],
+   "textos": []
+  },
+  {
+   "nombre": "CCTEvo geometria_58_Targetti",
+   "con_ficha": false,
+   "tam_definicion": [
+    52.42,
+    52.36
+   ],
+   "textos": []
+  },
+  {
+   "nombre": "CCTEvo geometria_78_Targetti",
+   "con_ficha": false,
+   "tam_definicion": [
+    71.86,
+    72.07
+   ],
+   "textos": []
+  },
+  {
+   "nombre": "CCTEvo Wallwasher_105_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    405.7,
+    211.9
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Wallwasher",
+    "105"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    405.7,
+    211.9
+   ],
+   "handle": "1ACC5",
+   "posicion": [
+    18456.626,
+    -1246.44
+   ]
+  },
+  {
+   "nombre": "CCTEvo Wallwasher_160_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    502.4,
+    239.4
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Wallwasher",
+    "160"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    502.4,
+    239.4
+   ],
+   "handle": "1ACD7",
+   "posicion": [
+    19935.789,
+    -1232.69
+   ]
+  },
+  {
+   "nombre": "CCTEvo Wallwasher_78_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    339.1,
+    194.9
+   ],
+   "textos": [
+    "Targetti",
+    "CCTEvo Wallwasher",
+    "78"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    339.1,
+    194.9
+   ],
+   "handle": "1ACE9",
+   "posicion": [
+    472.959,
+    -3134.94
+   ]
+  },
+  {
+   "nombre": "Chillout_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    130.3,
+    176.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Chillout"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    130.3,
+    176.0
+   ],
+   "handle": "1B092",
+   "posicion": [
+    6771.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "Ci160CRDS_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    449.9,
+    307.7
+   ],
+   "textos": [
+    "KEF",
+    "Ci160CRDS"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    449.9,
+    307.7
+   ],
+   "handle": "1B9DC",
+   "posicion": [
+    600.0,
+    -60757.278
+   ]
+  },
+  {
+   "nombre": "Ci160QR_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    545.8,
+    373.3
+   ],
+   "textos": [
+    "KEF",
+    "Ci160QR"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    545.8,
+    373.3
+   ],
+   "handle": "1B9F0",
+   "posicion": [
+    2100.0,
+    -60757.278
+   ]
+  },
+  {
+   "nombre": "Ci200ER_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    674.7,
+    461.5
+   ],
+   "textos": [
+    "KEF",
+    "Ci200ER"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    674.7,
+    461.5
+   ],
+   "handle": "1BA04",
+   "posicion": [
+    3600.0,
+    -60757.278
+   ]
+  },
+  {
+   "nombre": "Ci200QR_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    573.3,
+    400.8
+   ],
+   "textos": [
+    "KEF",
+    "Ci200QR"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    573.3,
+    400.8
+   ],
+   "handle": "1BA18",
+   "posicion": [
+    5100.0,
+    -60757.278
+   ]
+  },
+  {
+   "nombre": "Ci200QS Pared_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    582.9,
+    384.8
+   ],
+   "textos": [
+    "KEF",
+    "Ci200QS Pared"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    582.9,
+    384.8
+   ],
+   "handle": "1BA2C",
+   "posicion": [
+    6600.0,
+    -60757.278
+   ]
+  },
+  {
+   "nombre": "Ci200QS_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    582.5,
+    400.7
+   ],
+   "textos": [
+    "KEF",
+    "Ci200QS"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    582.5,
+    400.7
+   ],
+   "handle": "1BA40",
+   "posicion": [
+    8100.0,
+    -60757.278
+   ]
+  },
+  {
+   "nombre": "Colibri_18_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    160.1,
+    17.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Colibri",
+    "18"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    160.1,
+    17.0
+   ],
+   "handle": "1B0A4",
+   "posicion": [
+    8271.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "Colibri_28_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    160.1,
+    28.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Colibri",
+    "28"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    160.1,
+    28.0
+   ],
+   "handle": "1B0B6",
+   "posicion": [
+    9771.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "Cozy_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    172.7,
+    186.2
+   ],
+   "textos": [
+    "Targetti",
+    "Cozy"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    172.7,
+    186.2
+   ],
+   "handle": "1ACFB",
+   "posicion": [
+    2042.721,
+    -3160.576
+   ]
+  },
+  {
+   "nombre": "D10 Binario_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    258.1,
+    54.21
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D10 Binario"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    258.1,
+    54.21
+   ],
+   "handle": "1B0C8",
+   "posicion": [
+    11271.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "D10_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    182.2,
+    155.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D10"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    182.2,
+    155.3
+   ],
+   "handle": "1B0DA",
+   "posicion": [
+    12771.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "D11 Binario_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    258.1,
+    60.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D11 Binario"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    258.1,
+    60.0
+   ],
+   "handle": "1B0EC",
+   "posicion": [
+    14271.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "D11_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    141.3,
+    168.7
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D11"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    141.3,
+    168.7
+   ],
+   "handle": "1B0FE",
+   "posicion": [
+    15771.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "D12 Binario_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    258.1,
+    83.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D12 Binario"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    258.1,
+    83.0
+   ],
+   "handle": "1B110",
+   "posicion": [
+    17271.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "D12_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    173.5,
+    198.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D12"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    173.5,
+    198.5
+   ],
+   "handle": "1B122",
+   "posicion": [
+    18771.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "D1_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    58.82,
+    38.99
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D1"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    58.82,
+    38.99
+   ],
+   "handle": "1B134",
+   "posicion": [
+    20271.144,
+    -15022.946
+   ]
+  },
+  {
+   "nombre": "D2_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    123.6,
+    60.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D2"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    123.6,
+    60.0
+   ],
+   "handle": "1B146",
+   "posicion": [
+    600.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D3_Trim_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    83.86,
+    95.39
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D3",
+    "Trim"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    83.86,
+    95.39
+   ],
+   "handle": "1B158",
+   "posicion": [
+    2100.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D3_Trimless_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    106.8,
+    95.97
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D3",
+    "Trimless"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    106.8,
+    95.97
+   ],
+   "handle": "1B16A",
+   "posicion": [
+    3600.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D4 Wallwasher_Trim_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    85.0,
+    132.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D4 Wallwasher",
+    "Trim"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    85.0,
+    132.5
+   ],
+   "handle": "1B17C",
+   "posicion": [
+    5100.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D4 Wallwasher_Trimless_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    122.0,
+    122.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D4 Wallwasher",
+    "Trimless"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    122.0,
+    122.0
+   ],
+   "handle": "1B18E",
+   "posicion": [
+    6600.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D4_Trim_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    85.0,
+    132.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D4",
+    "Trim"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    85.0,
+    132.5
+   ],
+   "handle": "1B1A0",
+   "posicion": [
+    8100.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D4_Trimless_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    122.0,
+    122.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D4",
+    "Trimless"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    122.0,
+    122.0
+   ],
+   "handle": "1B1B2",
+   "posicion": [
+    9600.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D5_Trim_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    121.6,
+    164.9
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D5",
+    "Trim"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    121.6,
+    164.9
+   ],
+   "handle": "1B1C4",
+   "posicion": [
+    11100.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D5_Trimless_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    190.4,
+    156.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D5",
+    "Trimless"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    190.4,
+    156.3
+   ],
+   "handle": "1B1D6",
+   "posicion": [
+    12600.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D6_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    132.5,
+    92.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D6"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    132.5,
+    92.5
+   ],
+   "handle": "1B1E8",
+   "posicion": [
+    14100.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D7_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    104.0,
+    118.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D7"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    104.0,
+    118.0
+   ],
+   "handle": "1B1FA",
+   "posicion": [
+    15600.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D8_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    100.0,
+    100.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D8"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    100.0,
+    100.0
+   ],
+   "handle": "1B20C",
+   "posicion": [
+    17100.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "D9_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    138.6,
+    88.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "D9"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    138.6,
+    88.0
+   ],
+   "handle": "1B21E",
+   "posicion": [
+    18600.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "Dot Binario 51_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    89.74,
+    109.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Dot Binario 51"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    89.74,
+    109.5
+   ],
+   "handle": "1B230",
+   "posicion": [
+    20100.0,
+    -17670.693
+   ]
+  },
+  {
+   "nombre": "Dot Binario_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    258.1,
+    85.84
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Dot Binario"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    258.1,
+    85.84
+   ],
+   "handle": "1B242",
+   "posicion": [
+    600.0,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Dot P DE_51_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    142.0,
+    101.6
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Dot P DE",
+    "51"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    142.0,
+    101.6
+   ],
+   "handle": "1B254",
+   "posicion": [
+    2100.0,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Dot P DE_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    200.0,
+    107.1
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Dot P DE"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    200.0,
+    107.1
+   ],
+   "handle": "1B266",
+   "posicion": [
+    3600.0,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Dot P_51_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    137.0,
+    101.6
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Dot P",
+    "51"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    137.0,
+    101.6
+   ],
+   "handle": "1B28A",
+   "posicion": [
+    6600.0,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Dot P_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    167.0,
+    107.1
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Dot P"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    167.0,
+    107.1
+   ],
+   "handle": "1B29C",
+   "posicion": [
+    8100.0,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Dot PL 51_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    60.0,
+    60.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Dot PL 51"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    60.0,
+    60.0
+   ],
+   "handle": "1B278",
+   "posicion": [
+    5100.0,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Dot R_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    123.1,
+    63.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Dot R"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    123.1,
+    63.0
+   ],
+   "handle": "1B2AE",
+   "posicion": [
+    9600.0,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Duet_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    621.5,
+    207.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Duet"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    621.5,
+    207.0
+   ],
+   "handle": "1B2C0",
+   "posicion": [
+    10939.234,
+    -19609.189
+   ]
+  },
+  {
+   "nombre": "Durastrip IP20_25W_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    1798.0,
+    0.0
+   ],
+   "textos": [
+    "Targetti",
+    "Durastrip IP20",
+    "25W"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1798.0,
+    0.0
+   ],
+   "handle": "1AD0D",
+   "posicion": [
+    4049.022,
+    -3080.0
+   ]
+  },
+  {
+   "nombre": "Durastrip IP20_45W_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    1798.0,
+    0.0
+   ],
+   "textos": [
+    "Targetti",
+    "Durastrip IP20",
+    "45W"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1798.0,
+    0.0
+   ],
+   "handle": "1AD1F",
+   "posicion": [
+    6447.065,
+    -3080.0
+   ]
+  },
+  {
+   "nombre": "Durastrip IP20_75W_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    1816.0,
+    0.0
+   ],
+   "textos": [
+    "Targetti",
+    "Durastrip IP20",
+    "75W"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1816.0,
+    0.0
+   ],
+   "handle": "1AD31",
+   "posicion": [
+    8854.069,
+    -3080.0
+   ]
+  },
+  {
+   "nombre": "Durastrip IP68_45W_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    1807.0,
+    0.0
+   ],
+   "textos": [
+    "Targetti",
+    "Durastrip IP68",
+    "45W"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1807.0,
+    0.0
+   ],
+   "handle": "1AD43",
+   "posicion": [
+    11265.555,
+    -3080.0
+   ]
+  },
+  {
+   "nombre": "Endless_241_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    388.3,
+    243.9
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Endless",
+    "241",
+    "50041500"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    388.3,
+    243.9
+   ],
+   "handle": "1B2D2",
+   "posicion": [
+    12700.674,
+    -19612.643
+   ]
+  },
+  {
+   "nombre": "Febo_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    257.1,
+    221.8
+   ],
+   "textos": [
+    "Targetti",
+    "Febo"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    257.1,
+    221.8
+   ],
+   "handle": "1AD9D",
+   "posicion": [
+    19171.55,
+    -3115.883
+   ]
+  },
+  {
+   "nombre": "Film_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    503.0,
+    26.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Film"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    503.0,
+    26.5
+   ],
+   "handle": "1B2F6",
+   "posicion": [
+    16208.861,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Flash_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    3385.0,
+    135.8
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Flash"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    3385.0,
+    135.8
+   ],
+   "handle": "1B308",
+   "posicion": [
+    18951.289,
+    -19572.969
+   ]
+  },
+  {
+   "nombre": "FM_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    1509.0,
+    179.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "FM"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1509.0,
+    179.3
+   ],
+   "handle": "1B2E4",
+   "posicion": [
+    14404.431,
+    -19550.693
+   ]
+  },
+  {
+   "nombre": "Foil ECO LED_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    289.0,
+    179.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Foil ECO LED"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    289.0,
+    179.0
+   ],
+   "handle": "1B31A",
+   "posicion": [
+    600.0,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "Foil LED_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    289.0,
+    179.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Foil LED"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    289.0,
+    179.0
+   ],
+   "handle": "1B32C",
+   "posicion": [
+    2100.0,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "Folder DG_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    240.0,
+    93.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Folder DG",
+    "1A335XX00"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    240.0,
+    93.0
+   ],
+   "handle": "1B33E",
+   "posicion": [
+    3600.0,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "Folder_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    535.2,
+    237.2
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Folder"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    535.2,
+    237.2
+   ],
+   "handle": "1B350",
+   "posicion": [
+    4952.407,
+    -21500.797
+   ]
+  },
+  {
+   "nombre": "FORTYEIGHT Label geometria interna_Targetti",
+   "con_ficha": false,
+   "tam_definicion": [
+    0.185,
+    0.1162
+   ],
+   "textos": []
+  },
+  {
+   "nombre": "FORTYEIGHT Label geometria_Targetti",
+   "con_ficha": false,
+   "tam_definicion": [
+    0.1162,
+    0.185
+   ],
+   "textos": []
+  },
+  {
+   "nombre": "FORTYEIGHT Label_2_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    319.7,
+    230.7
+   ],
+   "textos": [
+    "Targetti",
+    "FORTYEIGHT Label",
+    "2"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    319.7,
+    230.7
+   ],
+   "handle": "1AD55",
+   "posicion": [
+    13151.703,
+    -3137.229
+   ]
+  },
+  {
+   "nombre": "FORTYEIGHT Label_4_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    319.7,
+    230.4
+   ],
+   "textos": [
+    "Targetti",
+    "FORTYEIGHT Label",
+    "4"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    319.7,
+    230.4
+   ],
+   "handle": "1AD67",
+   "posicion": [
+    14651.703,
+    -3137.054
+   ]
+  },
+  {
+   "nombre": "FORTYEIGHT Label_6_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    319.7,
+    230.7
+   ],
+   "textos": [
+    "Targetti",
+    "FORTYEIGHT Label",
+    "6"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    319.7,
+    230.7
+   ],
+   "handle": "1AD79",
+   "posicion": [
+    16151.703,
+    -3137.229
+   ]
+  },
+  {
+   "nombre": "FORTYEIGHT Label_7_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    319.7,
+    230.4
+   ],
+   "textos": [
+    "Targetti",
+    "FORTYEIGHT Label",
+    "7"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    319.7,
+    230.4
+   ],
+   "handle": "1AD8B",
+   "posicion": [
+    17651.703,
+    -3137.054
+   ]
+  },
+  {
+   "nombre": "Grillo_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    63.49,
+    99.91
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Grillo"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    63.49,
+    99.91
+   ],
+   "handle": "1B362",
+   "posicion": [
+    6600.0,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "Hako PL_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    140.0,
+    140.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Hako PL"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    140.0,
+    140.0
+   ],
+   "handle": "1B374",
+   "posicion": [
+    8100.0,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "Hashi_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    1795.0,
+    340.9
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Hashi"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1795.0,
+    340.9
+   ],
+   "handle": "1B386",
+   "posicion": [
+    10137.272,
+    -21451.12
+   ]
+  },
+  {
+   "nombre": "Hazard_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    55.05,
+    151.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Hazard"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    55.05,
+    151.5
+   ],
+   "handle": "1B398",
+   "posicion": [
+    11995.08,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "IC Lights_S1_Flos",
+   "con_ficha": true,
+   "tam_definicion": [
+    367.6,
+    229.1
+   ],
+   "textos": [
+    "Flos",
+    "IC Lights",
+    "S1"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    367.6,
+    229.1
+   ],
+   "handle": "1B9B7",
+   "posicion": [
+    516.222,
+    -57929.623
+   ]
+  },
+  {
+   "nombre": "IC Lights_S2_Flos",
+   "con_ficha": true,
+   "tam_definicion": [
+    478.8,
+    333.1
+   ],
+   "textos": [
+    "Flos",
+    "IC Lights",
+    "S2"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    478.8,
+    333.1
+   ],
+   "handle": "1B9C9",
+   "posicion": [
+    2032.786,
+    -57943.678
+   ]
+  },
+  {
+   "nombre": "IMU_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    226.3,
+    180.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "IMU"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    226.3,
+    180.0
+   ],
+   "handle": "1B3AA",
+   "posicion": [
+    13495.08,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "Infinito_12_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    3385.0,
+    135.8
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Infinito",
+    "12"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    3385.0,
+    135.8
+   ],
+   "handle": "1B3BC",
+   "posicion": [
+    16237.508,
+    -21452.969
+   ]
+  },
+  {
+   "nombre": "Juliet_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    210.0,
+    112.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Juliet"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    210.0,
+    112.0
+   ],
+   "handle": "1B3CE",
+   "posicion": [
+    18979.937,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "Jupiter Mini geometria_Targetti",
+   "con_ficha": false,
+   "tam_definicion": [
+    50.0,
+    50.0
+   ],
+   "textos": []
+  },
+  {
+   "nombre": "Jupiter_Mini Projector_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    101.4,
+    172.9
+   ],
+   "textos": [
+    "Targetti",
+    "Jupiter",
+    "Mini Projector"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    101.4,
+    172.9
+   ],
+   "handle": "1ADAF",
+   "posicion": [
+    20720.512,
+    -3013.35
+   ]
+  },
+  {
+   "nombre": "Jupiter_Mini_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    185.1,
+    171.5
+   ],
+   "textos": [
+    "Targetti",
+    "Jupiter",
+    "Mini"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    185.1,
+    171.5
+   ],
+   "handle": "1ADC1",
+   "posicion": [
+    532.441,
+    -5020.757
+   ]
+  },
+  {
+   "nombre": "Jupiter_Pro Small_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    202.9,
+    173.6
+   ],
+   "textos": [
+    "Targetti",
+    "Jupiter",
+    "Pro Small"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    202.9,
+    173.6
+   ],
+   "handle": "1ADD3",
+   "posicion": [
+    2018.316,
+    -4960.0
+   ]
+  },
+  {
+   "nombre": "Jupiter_Pro_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    187.7,
+    175.0
+   ],
+   "textos": [
+    "Targetti",
+    "Jupiter",
+    "Pro"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    187.7,
+    175.0
+   ],
+   "handle": "1ADE5",
+   "posicion": [
+    3530.59,
+    -4960.0
+   ]
+  },
+  {
+   "nombre": "Jupiter_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    219.9,
+    209.3
+   ],
+   "textos": [
+    "Targetti",
+    "Jupiter"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    219.9,
+    209.3
+   ],
+   "handle": "1ADF7",
+   "posicion": [
+    5029.648,
+    -5024.837
+   ]
+  },
+  {
+   "nombre": "Keplero_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    455.8,
+    365.5
+   ],
+   "textos": [
+    "Targetti",
+    "Keplero"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    455.8,
+    365.5
+   ],
+   "handle": "1AE09",
+   "posicion": [
+    6512.098,
+    -5035.546
+   ]
+  },
+  {
+   "nombre": "Keypad_2",
+   "con_ficha": true,
+   "tam_definicion": [
+    93.6,
+    144.0
+   ],
+   "textos": [
+    "Keypad"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    93.6,
+    144.0
+   ],
+   "handle": "1BAAF",
+   "posicion": [
+    600.0,
+    -63764.048
+   ]
+  },
+  {
+   "nombre": "KUBE_10_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    310.0,
+    526.8
+   ],
+   "textos": [
+    "KEF",
+    "KUBE",
+    "10"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    310.0,
+    526.8
+   ],
+   "handle": "1BA54",
+   "posicion": [
+    9600.0,
+    -60753.778
+   ]
+  },
+  {
+   "nombre": "KUBE_12_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    526.8,
+    310.0
+   ],
+   "textos": [
+    "KEF",
+    "KUBE",
+    "12"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    526.8,
+    310.0
+   ],
+   "handle": "1BA66",
+   "posicion": [
+    11216.885,
+    -60762.278
+   ]
+  },
+  {
+   "nombre": "KUBE_8_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    526.8,
+    310.0
+   ],
+   "textos": [
+    "KEF",
+    "KUBE",
+    "8"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    526.8,
+    310.0
+   ],
+   "handle": "1BA78",
+   "posicion": [
+    12716.885,
+    -60762.278
+   ]
+  },
+  {
+   "nombre": "Lenta_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    212.0,
+    212.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Lenta"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    212.0,
+    212.0
+   ],
+   "handle": "1B3E0",
+   "posicion": [
+    20479.937,
+    -21430.693
+   ]
+  },
+  {
+   "nombre": "Linet_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    300.0,
+    60.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Linet"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    300.0,
+    60.0
+   ],
+   "handle": "1B3F2",
+   "posicion": [
+    600.0,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Logico_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    630.9,
+    98.64
+   ],
+   "textos": [
+    "Targetti",
+    "Logico"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    630.9,
+    98.64
+   ],
+   "handle": "1AE1B",
+   "posicion": [
+    8128.968,
+    -4995.822
+   ]
+  },
+  {
+   "nombre": "Louis XIV 2_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    161.8,
+    161.8
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Louis XIV 2"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    161.8,
+    161.8
+   ],
+   "handle": "1B404",
+   "posicion": [
+    2100.0,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Louis XIV_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    230.0,
+    230.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Louis XIV"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    230.0,
+    230.0
+   ],
+   "handle": "1B416",
+   "posicion": [
+    3600.0,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Magia_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    1499.0,
+    173.9
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Magia"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1499.0,
+    173.9
+   ],
+   "handle": "1B43A",
+   "posicion": [
+    6899.469,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Masai_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    233.5,
+    215.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Masai"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    233.5,
+    215.5
+   ],
+   "handle": "1B44C",
+   "posicion": [
+    8600.184,
+    -23441.32
+   ]
+  },
+  {
+   "nombre": "MIA_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    610.5,
+    180.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "MIA"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    610.5,
+    180.0
+   ],
+   "handle": "1B428",
+   "posicion": [
+    5100.0,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Mira Binario_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    258.1,
+    44.19
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Mira Binario"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    258.1,
+    44.19
+   ],
+   "handle": "1B45E",
+   "posicion": [
+    10198.939,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Mira Magnetic_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    78.1,
+    36.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Mira Magnetic"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    78.1,
+    36.0
+   ],
+   "handle": "1B470",
+   "posicion": [
+    11698.939,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Mira R DG_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    387.5,
+    133.2
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Mira R DG",
+    "1A369XX00"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    387.5,
+    133.2
+   ],
+   "handle": "1B482",
+   "posicion": [
+    13036.705,
+    -23358.709
+   ]
+  },
+  {
+   "nombre": "Mira R_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    415.4,
+    295.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Mira R"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    415.4,
+    295.3
+   ],
+   "handle": "1B494",
+   "posicion": [
+    14522.679,
+    -23407.685
+   ]
+  },
+  {
+   "nombre": "Mira_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    165.0,
+    113.8
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Mira",
+    "1A228XX00"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    165.0,
+    113.8
+   ],
+   "handle": "1B4A6",
+   "posicion": [
+    16198.939,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Miss 25_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    25.0,
+    25.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Miss 25"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    25.0,
+    25.0
+   ],
+   "handle": "1B4B8",
+   "posicion": [
+    17698.939,
+    -23351.546
+   ]
+  },
+  {
+   "nombre": "Miss_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    247.1,
+    123.6
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Miss"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    247.1,
+    123.6
+   ],
+   "handle": "1B4CA",
+   "posicion": [
+    19102.89,
+    -23385.825
+   ]
+  },
+  {
+   "nombre": "Moon F_120_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    1200.0,
+    1200.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Moon F",
+    "120"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1200.0,
+    1200.0
+   ],
+   "handle": "1B4DC",
+   "posicion": [
+    20848.939,
+    -23801.546
+   ]
+  },
+  {
+   "nombre": "Moon F_80_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    825.3,
+    780.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Moon F",
+    "80"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    825.3,
+    780.0
+   ],
+   "handle": "1B4EE",
+   "posicion": [
+    577.36,
+    -26371.546
+   ]
+  },
+  {
+   "nombre": "Moon T_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    626.2,
+    400.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Moon T"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    626.2,
+    400.0
+   ],
+   "handle": "1B500",
+   "posicion": [
+    2060.921,
+    -26181.546
+   ]
+  },
+  {
+   "nombre": "Moon_120_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    1275.0,
+    1200.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Moon",
+    "120"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1275.0,
+    1200.0
+   ],
+   "handle": "1B512",
+   "posicion": [
+    3825.303,
+    -26581.546
+   ]
+  },
+  {
+   "nombre": "Moon_200_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    2000.0,
+    2000.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Moon",
+    "200"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    2000.0,
+    2000.0
+   ],
+   "handle": "1B524",
+   "posicion": [
+    6025.303,
+    -26981.546
+   ]
+  },
+  {
+   "nombre": "Moon_60_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    691.8,
+    600.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Moon",
+    "60"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    691.8,
+    600.0
+   ],
+   "handle": "1B536",
+   "posicion": [
+    8029.421,
+    -26281.546
+   ]
+  },
+  {
+   "nombre": "Moon_80_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    831.3,
+    780.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Moon",
+    "80"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    831.3,
+    780.0
+   ],
+   "handle": "1B548",
+   "posicion": [
+    9549.661,
+    -26371.546
+   ]
+  },
+  {
+   "nombre": "Movie_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    350.0,
+    350.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Movie"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    350.0,
+    350.0
+   ],
+   "handle": "1B55A",
+   "posicion": [
+    11075.303,
+    -26156.546
+   ]
+  },
+  {
+   "nombre": "Neuro Outdoor_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    135.0,
+    135.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Neuro Outdoor"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    135.0,
+    135.0
+   ],
+   "handle": "1B56C",
+   "posicion": [
+    12575.303,
+    -26131.546
+   ]
+  },
+  {
+   "nombre": "Neuro_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    550.0,
+    1230.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Neuro"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    550.0,
+    1230.0
+   ],
+   "handle": "1B57E",
+   "posicion": [
+    14075.303,
+    -26596.42
+   ]
+  },
+  {
+   "nombre": "Nuit_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    110.0,
+    16.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Nuit"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    110.0,
+    16.5
+   ],
+   "handle": "1B590",
+   "posicion": [
+    15575.303,
+    -26131.546
+   ]
+  },
+  {
+   "nombre": "Nulla PL_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    200.0,
+    200.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Nulla PL"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    200.0,
+    200.0
+   ],
+   "handle": "1B5A2",
+   "posicion": [
+    17075.303,
+    -26131.546
+   ]
+  },
+  {
+   "nombre": "Nulla_25_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    150.0,
+    150.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Nulla",
+    "25",
+    "1A202XX00"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    150.0,
+    150.0
+   ],
+   "handle": "1B5B4",
+   "posicion": [
+    18575.303,
+    -26131.546
+   ]
+  },
+  {
+   "nombre": "Ohm Tira_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    60.0,
+    1000.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Ohm Tira",
+    "1A300XX00"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    60.0,
+    1000.0
+   ],
+   "handle": "1B5C6",
+   "posicion": [
+    20075.303,
+    -26481.546
+   ]
+  },
+  {
+   "nombre": "Ohm_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    330.5,
+    218.1
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Ohm"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    330.5,
+    218.1
+   ],
+   "handle": "1B5D8",
+   "posicion": [
+    464.764,
+    -29790.589
+   ]
+  },
+  {
+   "nombre": "Omega Applique_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    50.0,
+    80.2
+   ],
+   "textos": [
+    "Targetti",
+    "Omega Applique"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    50.0,
+    80.2
+   ],
+   "handle": "1AE2D",
+   "posicion": [
+    9600.0,
+    -4960.0
+   ]
+  },
+  {
+   "nombre": "One Off_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    454.0,
+    454.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "One Off"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    454.0,
+    454.0
+   ],
+   "handle": "1B5EA",
+   "posicion": [
+    2100.0,
+    -29788.546
+   ]
+  },
+  {
+   "nombre": "Origine Outdoor_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    625.6,
+    370.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Origine Outdoor",
+    "1A08904"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    625.6,
+    370.0
+   ],
+   "handle": "1B5FC",
+   "posicion": [
+    3472.194,
+    -29746.546
+   ]
+  },
+  {
+   "nombre": "Origine_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    370.0,
+    370.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Origine"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    370.0,
+    370.0
+   ],
+   "handle": "1B60E",
+   "posicion": [
+    5100.0,
+    -29746.554
+   ]
+  },
+  {
+   "nombre": "Ovo_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    454.3,
+    249.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Ovo"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    454.3,
+    249.3
+   ],
+   "handle": "1B620",
+   "posicion": [
+    6440.331,
+    -29768.679
+   ]
+  },
+  {
+   "nombre": "Ovonelpiatto_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    402.0,
+    402.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Ovonelpiatto"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    402.0,
+    402.0
+   ],
+   "handle": "1B632",
+   "posicion": [
+    8100.0,
+    -29762.546
+   ]
+  },
+  {
+   "nombre": "Pablo_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    1030.0,
+    51.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Pablo"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    1030.0,
+    51.0
+   ],
+   "handle": "1B644",
+   "posicion": [
+    9665.0,
+    -29711.546
+   ]
+  },
+  {
+   "nombre": "Piu_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    596.5,
+    238.3
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Piu"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    596.5,
+    238.3
+   ],
+   "handle": "1B656",
+   "posicion": [
+    11071.746,
+    -29781.699
+   ]
+  },
+  {
+   "nombre": "PoPuP_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    250.0,
+    250.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "PoPuP"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    250.0,
+    250.0
+   ],
+   "handle": "1B668",
+   "posicion": [
+    12730.0,
+    -29711.546
+   ]
+  },
+  {
+   "nombre": "Post Prandium_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    181.8,
+    266.2
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Post Prandium"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    181.8,
+    266.2
+   ],
+   "handle": "1B67A",
+   "posicion": [
+    14230.0,
+    -29711.546
+   ]
+  },
+  {
+   "nombre": "Q150_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    348.0,
+    280.5
+   ],
+   "textos": [
+    "KEF",
+    "Q150"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    348.0,
+    280.5
+   ],
+   "handle": "1BA8A",
+   "posicion": [
+    14016.006,
+    -60757.563
+   ]
+  },
+  {
+   "nombre": "Q2_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    366.6,
+    133.5
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Q2"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    366.6,
+    133.5
+   ],
+   "handle": "1B68C",
+   "posicion": [
+    15568.931,
+    -29649.891
+   ]
+  },
+  {
+   "nombre": "Q_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    170.0,
+    170.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Q"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    170.0,
+    170.0
+   ],
+   "handle": "1B69E",
+   "posicion": [
+    17230.0,
+    -29711.546
+   ]
+  },
+  {
+   "nombre": "QuiQuoQua_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    450.0,
+    450.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "QuiQuoQua"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    450.0,
+    450.0
+   ],
+   "handle": "1B6B0",
+   "posicion": [
+    18730.0,
+    -29786.546
+   ]
+  },
+  {
+   "nombre": "Race Of Lights_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    2324.0,
+    74.35
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Race Of Lights"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    2324.0,
+    74.35
+   ],
+   "handle": "1B6C2",
+   "posicion": [
+    1312.0,
+    -31745.546
+   ]
+  },
+  {
+   "nombre": "Rail_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    17.5,
+    1640.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Rail"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    17.5,
+    1640.0
+   ],
+   "handle": "1B6D4",
+   "posicion": [
+    3524.0,
+    -32415.314
+   ]
+  },
+  {
+   "nombre": "Reflex S_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    220.0,
+    1320.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Reflex S"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    220.0,
+    1320.0
+   ],
+   "handle": "1B6E6",
+   "posicion": [
+    5024.0,
+    -32255.546
+   ]
+  },
+  {
+   "nombre": "Ribbon_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    620.0,
+    150.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Ribbon"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    620.0,
+    150.0
+   ],
+   "handle": "1B6F8",
+   "posicion": [
+    6524.0,
+    -31745.546
+   ]
+  },
+  {
+   "nombre": "Sampei geometria_Davide Groppi",
+   "con_ficha": false,
+   "tam_definicion": [
+    1.701,
+    2.211
+   ],
+   "textos": []
+  },
+  {
+   "nombre": "Sampei Outdoor XXL_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    600.0,
+    2992.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sampei Outdoor XXL"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    600.0,
+    2992.0
+   ],
+   "handle": "1B70A",
+   "posicion": [
+    8024.0,
+    -33091.53
+   ]
+  },
+  {
+   "nombre": "Sampei Outdoor_440_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    470.0,
+    1440.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sampei Outdoor",
+    "440"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    470.0,
+    1440.0
+   ],
+   "handle": "1B71C",
+   "posicion": [
+    9524.0,
+    -32315.379
+   ]
+  },
+  {
+   "nombre": "Sampei_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    2889.0,
+    2677.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sampei"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    2889.0,
+    2677.0
+   ],
+   "handle": "1B72E",
+   "posicion": [
+    12069.291,
+    -32934.248
+   ]
+  },
+  {
+   "nombre": "Sanmartino_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    145.0,
+    145.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sanmartino"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    145.0,
+    145.0
+   ],
+   "handle": "1B740",
+   "posicion": [
+    14513.392,
+    -31745.546
+   ]
+  },
+  {
+   "nombre": "Set Reflector_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    800.0,
+    800.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Set Reflector"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    800.0,
+    800.0
+   ],
+   "handle": "1B752",
+   "posicion": [
+    16013.392,
+    -31995.546
+   ]
+  },
+  {
+   "nombre": "Set_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    366.0,
+    300.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Set"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    366.0,
+    300.0
+   ],
+   "handle": "1B764",
+   "posicion": [
+    17513.392,
+    -31745.546
+   ]
+  },
+  {
+   "nombre": "Shade_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    500.0,
+    48.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Shade"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    500.0,
+    48.0
+   ],
+   "handle": "1B776",
+   "posicion": [
+    19013.392,
+    -31745.546
+   ]
+  },
+  {
+   "nombre": "Shoji Outdoor_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    520.1,
+    498.6
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Shoji Outdoor"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    520.1,
+    498.6
+   ],
+   "handle": "1B788",
+   "posicion": [
+    20513.392,
+    -31844.857
+   ]
+  },
+  {
+   "nombre": "Shoji_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    520.1,
+    498.6
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Shoji"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    520.1,
+    498.6
+   ],
+   "handle": "1B79A",
+   "posicion": [
+    600.0,
+    -36416.825
+   ]
+  },
+  {
+   "nombre": "Simbiosis_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    752.4,
+    499.2
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Simbiosis"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    752.4,
+    499.2
+   ],
+   "handle": "1B7AC",
+   "posicion": [
+    2100.0,
+    -36417.108
+   ]
+  },
+  {
+   "nombre": "Sol 1 ECO LED_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    142.0,
+    142.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sol 1 ECO LED"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    142.0,
+    142.0
+   ],
+   "handle": "1B7BE",
+   "posicion": [
+    3600.0,
+    -36317.514
+   ]
+  },
+  {
+   "nombre": "Sol 1 LED_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    142.0,
+    142.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sol 1 LED"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    142.0,
+    142.0
+   ],
+   "handle": "1B7D0",
+   "posicion": [
+    5100.0,
+    -36317.514
+   ]
+  },
+  {
+   "nombre": "Sol 2_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    547.8,
+    317.8
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sol 2"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    547.8,
+    317.8
+   ],
+   "handle": "1B7E2",
+   "posicion": [
+    6446.094,
+    -36395.346
+   ]
+  },
+  {
+   "nombre": "Sottile 1_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    108.0,
+    1438.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sottile 1"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    108.0,
+    1438.0
+   ],
+   "handle": "1B7F4",
+   "posicion": [
+    8100.0,
+    -36886.514
+   ]
+  },
+  {
+   "nombre": "Sottile Sistema_1100_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    6.8,
+    1100.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sottile Sistema",
+    "1100"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    6.8,
+    1100.0
+   ],
+   "handle": "1B806",
+   "posicion": [
+    9600.0,
+    -36717.514
+   ]
+  },
+  {
+   "nombre": "Sottile Sistema_1400_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    6.8,
+    1400.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sottile Sistema",
+    "1400"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    6.8,
+    1400.0
+   ],
+   "handle": "1B818",
+   "posicion": [
+    11100.0,
+    -36867.514
+   ]
+  },
+  {
+   "nombre": "Sottile Sistema_800_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    6.8,
+    800.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sottile Sistema",
+    "800"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    6.8,
+    800.0
+   ],
+   "handle": "1B82A",
+   "posicion": [
+    12600.0,
+    -36567.514
+   ]
+  },
+  {
+   "nombre": "Sottosopra 2_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    506.2,
+    506.2
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sottosopra 2"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    506.2,
+    506.2
+   ],
+   "handle": "1B83C",
+   "posicion": [
+    14100.0,
+    -36420.6
+   ]
+  },
+  {
+   "nombre": "Sottosopra_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    506.2,
+    506.2
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Sottosopra"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    506.2,
+    506.2
+   ],
+   "handle": "1B84E",
+   "posicion": [
+    15600.0,
+    -36420.6
+   ]
+  },
+  {
+   "nombre": "Spot Binario_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    122.2,
+    211.7
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Spot Binario"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    122.2,
+    211.7
+   ],
+   "handle": "1B860",
+   "posicion": [
+    17100.0,
+    -36317.514
+   ]
+  },
+  {
+   "nombre": "Spot Outdoor_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    212.5,
+    119.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Spot Outdoor"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    212.5,
+    119.0
+   ],
+   "handle": "1B872",
+   "posicion": [
+    18600.0,
+    -36317.514
+   ]
+  },
+  {
+   "nombre": "Spot_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    212.1,
+    119.6
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Spot"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    212.1,
+    119.6
+   ],
+   "handle": "1B884",
+   "posicion": [
+    20100.0,
+    -36317.514
+   ]
+  },
+  {
+   "nombre": "Stop_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    335.5,
+    300.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Stop"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    335.5,
+    300.0
+   ],
+   "handle": "1B896",
+   "posicion": [
+    600.0,
+    -39335.514
+   ]
+  },
+  {
+   "nombre": "Tao_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    10350.0,
+    300.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Tao"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    10350.0,
+    300.0
+   ],
+   "handle": "1B8A8",
+   "posicion": [
+    6823.349,
+    -39335.514
+   ]
+  },
+  {
+   "nombre": "TeTaTeT Flute_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    180.0,
+    180.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "TeTaTeT Flute"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    180.0,
+    180.0
+   ],
+   "handle": "1B8BA",
+   "posicion": [
+    13046.698,
+    -39335.514
+   ]
+  },
+  {
+   "nombre": "TeTaTeT_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    180.0,
+    180.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "TeTaTeT"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    180.0,
+    180.0
+   ],
+   "handle": "1B8CC",
+   "posicion": [
+    14546.698,
+    -39335.514
+   ]
+  },
+  {
+   "nombre": "Toast LED_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    142.0,
+    142.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Toast LED",
+    "1A328XX00"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    142.0,
+    142.0
+   ],
+   "handle": "1B8DE",
+   "posicion": [
+    16046.698,
+    -39335.514
+   ]
+  },
+  {
+   "nombre": "Tratto_12000_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    10.0,
+    12000.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Tratto",
+    "12000"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    10.0,
+    12000.0
+   ],
+   "handle": "1B8F0",
+   "posicion": [
+    17546.698,
+    -45185.514
+   ]
+  },
+  {
+   "nombre": "Tratto_6000_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    10.0,
+    6000.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Tratto",
+    "6000"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    10.0,
+    6000.0
+   ],
+   "handle": "1B902",
+   "posicion": [
+    19046.698,
+    -42185.514
+   ]
+  },
+  {
+   "nombre": "Umasi S_40_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    425.2,
+    386.2
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Umasi S",
+    "40"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    425.2,
+    386.2
+   ],
+   "handle": "1B914",
+   "posicion": [
+    20546.698,
+    -39378.608
+   ]
+  },
+  {
+   "nombre": "Umasi S_50_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    520.4,
+    468.7
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Umasi S",
+    "50"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    520.4,
+    468.7
+   ],
+   "handle": "1B926",
+   "posicion": [
+    600.0,
+    -52999.85
+   ]
+  },
+  {
+   "nombre": "Umasi_40_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    413.9,
+    358.4
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Umasi",
+    "40"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    413.9,
+    358.4
+   ],
+   "handle": "1B938",
+   "posicion": [
+    2100.0,
+    -52944.719
+   ]
+  },
+  {
+   "nombre": "Umasi_50_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    499.5,
+    440.1
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Umasi",
+    "50"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    499.5,
+    440.1
+   ],
+   "handle": "1B94A",
+   "posicion": [
+    3600.0,
+    -52985.565
+   ]
+  },
+  {
+   "nombre": "Utopia_12_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    12400.0,
+    90.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Utopia",
+    "12"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    12400.0,
+    90.0
+   ],
+   "handle": "1B95C",
+   "posicion": [
+    10850.018,
+    -52915.514
+   ]
+  },
+  {
+   "nombre": "Utopia_6_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    6400.0,
+    90.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Utopia",
+    "6"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    6400.0,
+    90.0
+   ],
+   "handle": "1B96E",
+   "posicion": [
+    3350.004,
+    -54964.186
+   ]
+  },
+  {
+   "nombre": "Ventura 6_KEF",
+   "con_ficha": true,
+   "tam_definicion": [
+    542.3,
+    469.9
+   ],
+   "textos": [
+    "KEF",
+    "Ventura 6"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    542.3,
+    469.9
+   ],
+   "handle": "1BA9C",
+   "posicion": [
+    15590.246,
+    -60952.994
+   ]
+  },
+  {
+   "nombre": "Vera_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    500.0,
+    500.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Vera"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    500.0,
+    500.0
+   ],
+   "handle": "1B980",
+   "posicion": [
+    7600.008,
+    -55064.19
+   ]
+  },
+  {
+   "nombre": "Viceversa_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    204.6,
+    231.8
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Viceversa"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    204.6,
+    231.8
+   ],
+   "handle": "1B992",
+   "posicion": [
+    9100.008,
+    -54964.186
+   ]
+  },
+  {
+   "nombre": "Vis a Vis_Davide Groppi",
+   "con_ficha": true,
+   "tam_definicion": [
+    300.0,
+    300.0
+   ],
+   "textos": [
+    "Davide Groppi",
+    "Vis a Vis"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    300.0,
+    300.0
+   ],
+   "handle": "1B9A4",
+   "posicion": [
+    10600.008,
+    -54964.186
+   ]
+  },
+  {
+   "nombre": "Zedge_Targetti",
+   "con_ficha": true,
+   "tam_definicion": [
+    104.3,
+    106.2
+   ],
+   "textos": [
+    "Targetti",
+    "Zedge"
+   ],
+   "capa": "0",
+   "usos": 1,
+   "escala_tipica": 1.0,
+   "tam_colocado": [
+    104.3,
+    106.2
+   ],
+   "handle": "1AE3F",
+   "posicion": [
+    11071.963,
+    -4981.372
+   ]
+  }
+ ]
+}
