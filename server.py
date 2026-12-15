@@ -1121,6 +1121,7 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
             if h2 is not None:
                 hosts_ctx[k] = h2
     todas, detalle, reemplazos = [], [], []
+    zonas_cortinero, ventanas_vistas = None, {}
     for it, h in zip(items, hosts_ctx):
         r = {"receta": it.get("receta") if isinstance(it, dict) else None, "anfitrion": h.get("nombre")}
         if not isinstance(it, dict) or it.get("receta") not in motor_ubicacion.RECETAS:
@@ -1131,11 +1132,26 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
             continue
         host = h["host"]
         guardado = {k: v for k, v in zonas_motor.atributos_de(perfil, host["nombre"]).items() if k in motor_ubicacion.OPCIONES_DEL_PERFIL}
+        opciones_item = motor_ubicacion.combinar_opciones(guardado, it.get("opciones"))
         try:
-            plan, avisos = motor_ubicacion.planear_en_unidades(it["receta"], host, motor_ubicacion.combinar_opciones(guardado, it.get("opciones")), muros, u)
+            if it["receta"] == "cortinero":
+                caja = tuple(round(float(host[k]), 3) for k in ("x0", "y0", "x1", "y1"))
+                if caja in ventanas_vistas:                 # dos bloques de ventana con la misma caja son la MISMA ventana: una sola cinta
+                    detalle.append({**r, "estado": "omitido", "error": "ventana_duplicada",
+                                    "detalle": f"Misma caja que '{ventanas_vistas[caja]}': ya tiene su cinta (bloque de ventana repetido)."})
+                    continue
+                ventanas_vistas[caja] = host["nombre"]
+                if not opciones_item.get("lado"):          # el cuarto queda del lado de una zona del escaneo
+                    if zonas_cortinero is None:
+                        rz = _zonas_del_plano()
+                        zonas_cortinero = rz.get("zonas", []) if rz.get("ok") else []
+                    opciones_item["lado"], opciones_item["_porque_lado"] = motor_ubicacion.lado_interior(host, zonas_cortinero, u)
+            plan, avisos = motor_ubicacion.planear_en_unidades(it["receta"], host, opciones_item, muros, u)
         except motor_ubicacion.ErrorUbicacion as e:
             detalle.append({**r, "estado": "omitido", "error": "no_se_puede_ubicar", "detalle": str(e)})
             continue
+        if opciones_item.get("_porque_lado"):
+            avisos = list(avisos or []) + [f"Lado {opciones_item['lado']} (el del cuarto): {opciones_item['_porque_lado']}."]
         if h.get("aviso"):
             avisos = [h["aviso"]] + list(avisos or [])
         if host.get("marco"):
@@ -1300,7 +1316,8 @@ def ubicar_en_anfitrion(receta: str, anfitrion: str | None = None, usar_seleccio
     seleccionado en AutoCAD).
     Recetas (ver catalogo_ubicacion): cama (opciones.cabecera N/S/E/O; si el plano tiene muros se deduce sola; ancho_cama,
     margen_lateral, filas), pared_frente (parlantes Ci200QS en el primer muro frente al mueble, mirando a el), centro
-    (producto, du, dv), mesa_4x, tira_borde (borde), linea (producto, n, offset).
+    (producto, du, dv), mesa_4x, tira_borde (borde), linea (producto, n, offset), cortinero (producto = la cinta; anfitrion = el bloque de la ventana;
+    la cinta cubre el ancho de esa ventana, a 20 cm, del lado del cuarto: lo deduce de las zonas o se da opciones.lado).
     Siempre revisa el ensayo (posiciones, avisos, omitidas) antes de ejecutar=True. En planos grandes exige `confirmacion`
     (CANDADO: el codigo que aparece en la linea de comandos de AutoCAD; pidelo a la persona, nunca lo inventes).
     Si no hay muros dibujados cerca, el motor NO adivina la cabecera ni la pared: pide indicarlas.

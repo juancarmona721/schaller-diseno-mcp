@@ -9,6 +9,7 @@ Marco local de un anfitrion: u = a lo largo del borde de referencia, v = alejand
 import math
 import re
 
+import medidas
 import patrones_diseno as pd
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -282,6 +283,67 @@ def receta_tira_borde(host: dict, op: dict) -> tuple[list, list]:
     return [colocacion(op.get("tira", "durastrip_ip68"), x, y, m["rot"], bool(op.get("etiquetar", True)), "tira sobre el borde")], []
 
 
+CORTINERO_SEPARACION_M = 0.20     # m entre la ventana y la cinta del cortinero (criterio del equipo: 15 a 20 cm; 20 si nadie indica otra)
+
+
+def lado_interior(host: dict, zonas: list, u: float = 1.0) -> tuple[str, str]:
+    """Lado (N/S si la ventana es horizontal, E/O si es vertical) por donde esta el CUARTO. `host` = caja de la ventana (unidades del dibujo);
+    `zonas` = zonas del escaneo (bbox/contorno en unidades del dibujo; `centro` en metros). Prueba un punto a 0,5 m de cada cara: el que cae dentro de un
+    contorno de recinto es el interior; si no es concluyente, gana el lado mas cerca de una zona. Sin zonas o empate: ErrorUbicacion (no adivina)."""
+    r = rect(host)
+    horizontal = r["w"] >= r["h"]
+    d = 0.5 / (u or 1.0)
+    pts = ({"N": (r["cx"], r["y1"] + d), "S": (r["cx"], r["y0"] - d)} if horizontal
+           else {"E": (r["x1"] + d, r["cy"]), "O": (r["x0"] - d, r["cy"])})
+
+    def _centro(z):
+        b = z.get("bbox")
+        if b:
+            return (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+        c = z.get("centro")
+        return (c[0] / (u or 1.0), c[1] / (u or 1.0)) if c else None
+    dentro = [l for l, (px, py) in pts.items()
+              if any(z.get("contorno") and len(z["contorno"]) >= 3 and medidas._en_poligono(px, py, [tuple(p) for p in z["contorno"]]) for z in zonas)]
+    if len(dentro) == 1:
+        return dentro[0], "el punto a 0,5 m de esa cara cae dentro de un recinto"
+    centros = [c for c in (_centro(z) for z in zonas) if c]
+    if not centros:
+        raise ErrorUbicacion("No hay zonas con ubicacion para saber de que lado de la ventana esta el cuarto: indica opciones.lado (N/S/E/O).")
+    dist = {l: min(math.hypot(px - cx, py - cy) for cx, cy in centros) for l, (px, py) in pts.items()}
+    (l1, d1), (l2, d2) = sorted(dist.items(), key=lambda kv: kv[1])
+    if d2 - d1 < 0.3 / (u or 1.0):
+        raise ErrorUbicacion("No pude saber de que lado de la ventana esta el cuarto (los dos lados quedan igual de cerca de una zona): indica opciones.lado (N/S/E/O).")
+    return l1, "es el lado mas cercano a un recinto"
+
+
+def receta_cortinero(host: dict, op: dict) -> tuple[list, list]:
+    """Cinta LED de cortinero sobre UNA ventana (el anfitrion es el bloque de la ventana). Se ADAPTA a cada ventana: largo = ancho de la ventana
+    (su lado largo), paralela a ella, del lado del cuarto y a `separacion` (0,20 m) de la cara de la ventana.
+    Opciones: producto (obligatorio: la cinta que corresponda, p. ej. 'Durastrip IP20 45W'; en zona humeda la IP68), lado (N/S/E/O = lado del cuarto;
+    ubicar_varios lo deduce de las zonas si falta), separacion (m)."""
+    r = rect(host)
+    prod = op.get("producto")
+    if not prod:
+        raise ErrorUbicacion("receta 'cortinero' necesita producto (la cinta: nombre del bloque de la biblioteca, p. ej. 'Durastrip IP20 45W').")
+    lado = str(op.get("lado") or "").strip().upper()[:1].replace("W", "O")
+    horizontal = r["w"] >= r["h"]
+    validos = ("N", "S") if horizontal else ("E", "O")
+    if lado not in validos:
+        raise ErrorUbicacion(f"receta 'cortinero' necesita el lado del cuarto: {' o '.join(validos)} (esta ventana es {'horizontal' if horizontal else 'vertical'}).")
+    sep = float(op.get("separacion") or CORTINERO_SEPARACION_M)
+    largo = r["w"] if horizontal else r["h"]
+    if largo < 0.3:
+        raise ErrorUbicacion(f"La ventana mide solo {largo:.2f} m: no parece una ventana.")
+    if horizontal:
+        x, y, rot = r["cx"], (r["y1"] + sep if lado == "N" else r["y0"] - sep), 0.0
+    else:
+        x, y, rot = (r["x1"] + sep if lado == "E" else r["x0"] - sep), r["cy"], math.pi / 2
+    c = colocacion(prod, x, y, rot, bool(op.get("etiquetar", False)), f"cortinero: {largo:.2f} m, a {sep * 100:g} cm de la ventana, lado {lado}")
+    c["largo_m"] = round(largo, 3)                        # la sonda estira el bloque en su eje hasta este largo
+    c["ancla"] = "bbox"                                   # y centra su dibujo en el punto (el estirado no desplaza la cinta)
+    return [c], [f"Cortinero de {largo:.2f} m (el ancho de esta ventana), a {sep * 100:g} cm de la ventana, lado {lado}."]
+
+
 def receta_linea(host: dict, op: dict) -> tuple[list, list]:
     """n productos repartidos a lo largo del eje largo del anfitrion (isla, mesada). Opciones: producto, n (2), offset (m, perpendicular)."""
     r = rect(host)
@@ -411,6 +473,7 @@ RECETAS = {
     "mesa_4x": (receta_mesa_4x, "4 productos 2x2 sobre una mesa (por defecto parlantes Ci160CRDS)."),
     "tira_borde": (receta_tira_borde, "Durastrip centrada en un borde (N/S/E/O) del anfitrion."),
     "linea": (receta_linea, "n productos a lo largo del eje largo del anfitrion. Requiere producto."),
+    "cortinero": (receta_cortinero, "Cinta de cortinero sobre una ventana (anfitrion = el bloque de la ventana): largo = ancho de esa ventana, a 20 cm, del lado del cuarto. Requiere producto."),
     "cuadricula": (receta_cuadricula, "Rejilla centrada en el anfitrion (ej. un recinto). Requiere producto y filas+columnas (separacion_x/separacion_y en m opcionales: si faltan, reparto uniforme) O separacion_x+separacion_y (+ margen en m): coloca las que caben segun las medidas."),
 }
 

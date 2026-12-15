@@ -693,6 +693,9 @@ def op_insertar(acad, doc, args):
                 reintentar(lambda: setattr(ref, "ZScaleFactor", esc))
             escalas[nombre] = (esc, como)
             e = esc
+        if c.get("largo_m") and c.get("tam_m"):           # pieza lineal adaptada a su anfitrion (cortinero): se estira SOLO en su eje hasta el largo pedido
+            fx = e * float(c["largo_m"]) / float(c["tam_m"])
+            reintentar(lambda: setattr(ref, "XScaleFactor", fx))
         a = reintentar(lambda: _bbox(ref))
         cx, cy = (a[0] + a[2]) / 2, (a[1] + a[3]) / 2
         desv = math.hypot(cx - c["x"], cy - c["y"])
@@ -702,8 +705,9 @@ def op_insertar(acad, doc, args):
             avisos.append(f"{c['bloque']}: su dibujo queda a {desv * unidad_m:.2f} m del punto de insercion (punto base lejano). "
                           "Revisa; si es esperado, marca ancla 'bbox' en el catalogo.")
         real = max(a[2] - a[0], a[3] - a[1]) * unidad_m           # tamano real en metros, tras insertar
-        if c.get("tam_m") and not 0.6 <= real / c["tam_m"] <= 1.7:
-            avisos.append(f"{c['bloque']}: mide {real:.3g} m y se esperaban ~{c['tam_m']} m (escala {e:g}, {escalas[c['bloque']][1]}). Revisa en pantalla.")
+        esperado = c.get("largo_m") or c.get("tam_m")
+        if esperado and not 0.6 <= real / esperado <= 1.7:
+            avisos.append(f"{c['bloque']}: mide {real:.3g} m y se esperaban ~{esperado} m (escala {e:g}, {escalas[c['bloque']][1]}). Revisa en pantalla.")
         if c.get("ancla") != "bbox":
             desv_max = max(desv_max, desv * unidad_m)
         handles.append(reintentar(lambda: str(ref.Handle)))
