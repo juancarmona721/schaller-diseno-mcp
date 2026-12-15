@@ -15,12 +15,15 @@ ESENCIAL (el disenador manda; lo que el diga anula estos criterios)
 4. EJE: varias piezas van sobre un mismo eje (horizontal o vertical), sin montarse entre si ni sobre muebles que no toquen.
 5. DISTANCIA a paredes y ventanas: 0,60 m en espacio pequeno, 1 m en grande, intermedia en mediano. En una fila: receta "linea" con margen (m). Di cual usaste.
 6. PAREJAS solo si las piden. Entre centros: pieza hasta 200 mm, 20-30 cm; 200-300 mm, 40-50 cm; mas de 300 mm, 60 cm.
-7. CORTINERO (cinta en ventanas o cortinas): receta "cortinero" con 'Durastrip IP20 45W' (zona humeda: 'Durastrip IP68 45W'), un item por ventana. Va a 12 cm y cubre todo el ancho.
+7. CORTINERO (cinta en ventanas o cortinas): receta "cortinero" con 'Durastrip IP20 45W' (zona humeda: 'Durastrip IP68 45W'), un item por ventana. Va a 12 cm y cubre todo el ancho. Ventanas: listar_anfitriones con filtro "Window" Y tambien "Ventana"; si no hay, dilo.
 8. MUEBLES Y PAREDES: rodear una isla o mesa, receta "contorno". Cinta en toda una pared, "tira_pared". La isla puede venir en `muebles_sueltos` con exento: true.
-9. CAMA: downlights no encima del cabecero; a 1,20-1,50 m de su pared. Lamparas de nochero, centradas en el nochero.
+9. CAMA: downlights no encima del cabecero; a 1,20-1,50 m de su pared. Lamparas de nochero, centradas en el nochero. "Luces alrededor de la cama": receta "cama" con producto,
+   tira null si no piden tira y filas [1.3, 2.3] (la primera a 1,20-1,50 m de la cabecera). Otras cantidades, en_puntos con la primera fila a esa distancia. "CCT 58" = cctevo58.
 10. ZONAS: para "la sala", "la cocina" o "zona 7" usa escanear_zonas y consultar_zona. Si no trae contorno, dilo: lo que coloques ahi es aproximado.
 11. PUNTOS CALCULADOS POR TI: receta "en_puntos" SIN anfitrion. No uses insertar_bloques.
 12. El aviso de unidades (mm/metros) ya esta corregido por el MCP: no lo repitas ni preguntes por el.
+13. COMPROBAR: cada respuesta trae `choques` (lista vacia = revisado, sin piezas montadas) y `cerca_de_muros` (luminarias a menos de 0,60 m de un muro: corrigelas salvo que lo pidan).
+14. "AQUI" o "DONDE LE DI CLIC": leer_seleccion devuelve el objeto seleccionado y el ultimo punto marcado. No pidas coordenadas ni imagenes.
 """
 
 FLUJO = """\

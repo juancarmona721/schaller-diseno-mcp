@@ -370,6 +370,68 @@ def op_muebles_sueltos(doc, args):
     return {"ok": True, "muebles": res[:60], "unidad_m": u, **({"aviso_unidades": aviso_u} if aviso_u else {})}
 
 
+def op_muros(doc, args):
+    """Segmentos de muro cerca de unas cajas, buscando ademas en las capas `capas` (las que el escaner eligio por su GEOMETRIA cuando ninguna se llama muro).
+    args: {"cajas": [[x0,y0,x1,y1], ...], "capas": [...], "radio_m": n}."""
+    cajas = args.get("cajas") or []
+    ss0, ents0 = _inserts(doc)
+    try:
+        u, _ = _unidad_efectiva(doc, ents0)
+    finally:
+        ss0.Delete()
+    r = float(args.get("radio_m") or 8.0) / u
+    filtro = ",".join([FILTRO_MUROS] + [str(c) for c in (args.get("capas") or []) if c and "," not in str(c)])
+    ventanas = [(c[0] - r, c[1] - r, c[2] + r, c[3] + r) for c in cajas]
+    muros = []
+    ss = _conjunto(doc, "SS_DISENO_MUX", 5, None, None, [0, 8], ["LINE,LWPOLYLINE,POLYLINE", filtro])
+    try:
+        for i in range(ss.Count):
+            if len(muros) >= MAX_SEGMENTOS or not ventanas:
+                break
+            try:
+                e = ss.Item(i)
+                a = _bbox(e)
+                if not any(not (a[2] < w[0] or a[0] > w[2] or a[3] < w[1] or a[1] > w[3]) for w in ventanas):
+                    continue
+                muros += [[round(v, 4) for v in s] for s in _segmentos(e) if math.hypot(s[2] - s[0], s[3] - s[1]) * u >= 0.25]
+            except Exception:
+                pass
+    finally:
+        ss.Delete()
+    return {"ok": True, "muros": muros[:MAX_SEGMENTOS], "unidad_m": u}
+
+
+def op_seleccion(doc, args):
+    """Lo que el usuario tiene seleccionado en AutoCAD y el ULTIMO PUNTO que marco (clic o comando ID)."""
+    ss0, ents0 = _inserts(doc)
+    try:
+        u, _ = _unidad_efectiva(doc, ents0)
+    finally:
+        ss0.Delete()
+    salida = []
+    try:
+        sel = doc.ActiveSelectionSet
+        for i in range(min(sel.Count, 20)):
+            try:
+                e = sel.Item(i)
+                x0, y0, x1, y1 = _bbox(e)
+                tipo = str(e.ObjectName).replace("AcDb", "")
+                salida.append({"tipo": tipo, "capa": str(e.Layer), "handle": str(e.Handle), "x0": round(x0, 3), "y0": round(y0, 3), "x1": round(x1, 3), "y1": round(y1, 3),
+                               "centro": [round((x0 + x1) / 2, 3), round((y0 + y1) / 2, 3)],
+                               **({"nombre": str(e.EffectiveName)} if tipo == "BlockReference" else {})})
+            except Exception:
+                pass
+    except Exception:
+        pass
+    ultimo = None
+    try:
+        lp = doc.GetVariable("LASTPOINT")
+        ultimo = [round(float(lp[0]), 3), round(float(lp[1]), 3)]
+    except Exception:
+        pass
+    return {"ok": True, "seleccion": salida, "ultimo_punto": ultimo, "unidad_m": u}
+
+
 def _resolver_anfitrion(doc, args):
     """(entidad, None) o (None, error)."""
     if args.get("usar_seleccion"):
@@ -924,6 +986,10 @@ def main():
         op = args.get("op")
         if op == "anfitriones":
             return reintentar(lambda: op_anfitriones(doc, args))     # lecturas: se pueden repetir sin riesgo
+        if op == "muros":
+            return reintentar(lambda: op_muros(doc, args))
+        if op == "seleccion":
+            return reintentar(lambda: op_seleccion(doc, args))
         if op == "muebles_sueltos":
             return reintentar(lambda: op_muebles_sueltos(doc, args))
         if op == "contexto":

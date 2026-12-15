@@ -682,8 +682,9 @@ CARPETA_CACHE = AQUI / "cache"
 VOCAB = zonas_motor.cargar_vocabulario()
 
 
-def _zonas_del_plano(forzar: bool = False, tipologia: str | None = None, con_nombres: bool | None = None) -> dict:
-    """Zonas del dibujo ACTIVO. La cache se identifica por dibujo + numero de objetos + perfil, asi que cambiar de plano no mezcla datos."""
+def _zonas_del_plano(forzar: bool = False, tipologia: str | None = None, con_nombres: bool | None = None, solo_cache: bool = False) -> dict:
+    """Zonas del dibujo ACTIVO. La cache se identifica por dibujo + numero de objetos + perfil, asi que cambiar de plano no mezcla datos.
+    solo_cache: no lee el plano (20 s) si no hay escaneo guardado; devuelve ok False."""
     est = acad.estado(timeout_s=float(CFG.get("autocad", {}).get("timeout_s", 10)))
     if not est.get("ok"):
         return est
@@ -706,6 +707,8 @@ def _zonas_del_plano(forzar: bool = False, tipologia: str | None = None, con_nom
             return {**json.loads(ruta.read_text(encoding="utf-8")), "origen_datos": "cache"}
         except (OSError, ValueError):
             pass
+    if solo_cache:
+        return {"ok": False, "error": "sin_escaneo_guardado"}
     t = _tiempos()
     raw = acad.plano_crudo(timeout_s=t["timeout_s"], timeout_lectura_s=max(t["timeout_lectura_s"], 60.0), cache_dir=CARPETA_CACHE / "contenedores",
                            ignorar_cache_bloque=bool(forzar), progreso=_RAIZ_USUARIO / "debug" / "progreso_lectura.json",
@@ -914,6 +917,14 @@ def consultar_zona(zona: str) -> dict:
         salida.append(z)
     return {"ok": True, "total": len(coincidencias), "unidad_m": scan.get("unidad_m"), "zonas": salida,
             **({"aviso": f"Hay {len(coincidencias)} coincidencias; se muestran 6."} if len(coincidencias) > 6 else {})}
+
+
+@mcp.tool()
+def leer_seleccion() -> dict:
+    """SOLO LECTURA (rapido): lo que el usuario tiene SELECCIONADO en AutoCAD (tipo, capa, nombre si es un bloque, caja y centro) y el ULTIMO PUNTO que marco con un clic o con
+    el comando ID (`ultimo_punto`). Usala cuando diga "aqui", "donde le di clic", "esto que seleccione": con eso colocas en ese punto o sobre ese objeto sin pedirle
+    coordenadas ni imagenes. Un bloque seleccionado sirve de anfitrion por su nombre; una linea o dibujo suelto, por su centro con la receta en_puntos."""
+    return acad.diseno({"op": "seleccion"}, **_diseno_tiempos())
 
 
 @mcp.tool()
@@ -1152,6 +1163,22 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
                 hosts_ctx[k] = {"nombre": "puntos", "host": {"nombre": "puntos", "x0": min(xs), "y0": min(ys), "x1": max(xs), "y1": max(ys)}, "suelto": True}
             except (KeyError, TypeError, ValueError, IndexError):
                 hosts_ctx[k] = {"nombre": "puntos", "error": "puntos_invalidos", "detalle": "en_puntos necesita opciones.puntos = [[x, y], ...] con numeros."}
+    USAN_MUROS = ("cama", "pared_frente", "tira_pared", "contorno", "en_puntos")      # en_puntos: para avisar de luces pegadas a un muro
+    muros_extra = []
+    try:         # opcional: en planos donde ninguna capa se llama "muro" las recetas de pared no hallaban nada. Se buscan en las capas que el escaner eligio por su geometria.
+        cajas = [[h["host"][k] for k in ("x0", "y0", "x1", "y1")] for it, h in zip(items, hosts_ctx)
+                 if isinstance(it, dict) and it.get("receta") in USAN_MUROS and "host" in h and not h["host"].get("marco")
+                 and (not muros or h["host"].get("origen") == "recinto" or str(h.get("nombre")).startswith("mueble@"))]
+        if cajas:
+            rz_m = _zonas_del_plano(solo_cache=True)           # nunca dispara un escaneo: usa las capas del que ya se hizo
+            capas_m = ((rz_m.get("medidas_plano") or {}).get("muros") or {}).get("capas_usadas") or []
+            if capas_m:
+                rm = acad.diseno({"op": "muros", "cajas": cajas, "capas": capas_m, "radio_m": 8.0}, **t)
+                if rm.get("ok"):
+                    muros_extra = [tuple(m) for m in rm.get("muros", [])]
+    except Exception:
+        pass
+    segmentos_vistos = list(muros) + muros_extra
     todas, detalle, reemplazos = [], [], []
     zonas_cortinero, ventanas_vistas = None, {}
     for it, h in zip(items, hosts_ctx):
@@ -1178,7 +1205,12 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
                         rz = _zonas_del_plano()
                         zonas_cortinero = rz.get("zonas", []) if rz.get("ok") else []
                     opciones_item["lado"], opciones_item["_porque_lado"] = motor_ubicacion.lado_interior(host, zonas_cortinero, u)
-            plan, avisos = motor_ubicacion.planear_en_unidades(it["receta"], host, opciones_item, muros, u)
+            muros_it = list(muros) + muros_extra
+            if host.get("contorno") and not host.get("marco"):          # el contorno real de un recinto son sus muros
+                cp = [tuple(p) for p in host["contorno"]]
+                muros_it += [(cp[i][0], cp[i][1], cp[(i + 1) % len(cp)][0], cp[(i + 1) % len(cp)][1]) for i in range(len(cp))]
+                segmentos_vistos += muros_it[-len(cp):]
+            plan, avisos = motor_ubicacion.planear_en_unidades(it["receta"], host, opciones_item, muros_it, u)
         except motor_ubicacion.ErrorUbicacion as e:
             detalle.append({**r, "estado": "omitido", "error": "no_se_puede_ubicar", "detalle": str(e)})
             continue
@@ -1220,9 +1252,17 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
                                                                                         "motivo": d["detalle"]} for d in omitidos]}
     retirados = {x.get("handle") for x in reemplazos}
     montadas = motor_ubicacion.choques(todas + [{**e, "previa": True} for e in existentes_dibujo if e.get("bloque") and e.get("handle") not in retirados], _medidas_de_bloque(), u)
+    resumen["choques"] = montadas[:10]                         # lista vacia = revisado y sin piezas montadas (no es que falte la revision)
+    resumen["choques_revisados"] = sum(1 for c in todas if _medidas_de_bloque()(c["bloque"]))
     if montadas:
-        resumen["choques"] = montadas[:10]
         resumen["aviso_choques"] = f"{len(montadas)} par(es) de piezas se montan una sobre otra. Muevelas y dilo al usuario."
+    if segmentos_vistos:
+        cerca = motor_ubicacion.cerca_de_muros(todas, segmentos_vistos, u)
+        resumen["muros_conocidos"] = len(segmentos_vistos)
+        if cerca:
+            resumen["cerca_de_muros"] = cerca[:10]
+            resumen["aviso_muros"] = (f"{len(cerca)} luminaria(s) a menos de 0,60 m de un muro (criterio: 0,60 m en espacio pequeno, 1 m en grande). "
+                                      "Si el disenador no lo pidio asi, muevelas.")
     pista_cambio = ({"siguiente_paso": "Hay posiciones que YA tienen otro producto (ver `cambiadas`). Para cambiarlas repite este mismo ubicar_varios con "
                                        "reemplazar=True: retira solo esa pieza (si es del MCP) y coloca la nueva. NO borres todo con quitar_colocaciones."}
                     if not reemplazar and any(d.get("cambiadas") for d in detalle) else {})

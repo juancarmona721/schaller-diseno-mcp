@@ -108,7 +108,7 @@ def test_una_opcion_que_la_receta_no_usa_se_avisa(monkeypatch):
 def test_los_criterios_prohiben_capturas_y_dicen_que_usar_en_su_lugar():
     e = guia_diseno.ESENCIAL
     assert "no tomes capturas" in e and "medido" in e and "muebles_sueltos" in e and len(e) < 3500
-    assert [int(n) for n in re.findall(r"^(\d+)\. ", e, re.M)] == list(range(1, 13))
+    assert [int(n) for n in re.findall(r"^(\d+)\. ", e, re.M)] == sorted(range(1, 15))
 
 
 def test_la_skill_es_valida_nombra_cosas_que_existen_y_no_copia_los_criterios(tmp_path):

@@ -55,6 +55,26 @@ TOL_DUPLICADO = 0.30          # m: mismo bloque a menos de esto de una posicion 
 SEPARACION_MINIMA = 0.15      # m entre dos luminarias del mismo plan (aviso, no error)
 
 
+def distancia_a_segmento(px: float, py: float, seg) -> float:
+    x1, y1, x2, y2 = seg
+    dx, dy = x2 - x1, y2 - y1
+    t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+
+def cerca_de_muros(piezas: list, muros: list, u: float = 1.0, minimo: float = 0.60) -> list[dict]:
+    """Luminarias de punto a menos de `minimo` m de un muro (criterio: 0,60 m en espacio pequeno, 1 m en grande). Las cintas, las piezas de pared y las que
+    llevan `largo_m` se saltan: van pegadas a la pared a proposito. Solo informa; la orden del disenador puede pedirlo asi."""
+    salida = []
+    for c in piezas:
+        if c.get("largo_m") or "durastrip" in str(c["bloque"]).lower() or "pared" in str(c["bloque"]).lower():
+            continue
+        d = min((distancia_a_segmento(c["x"], c["y"], s) for s in muros), default=None)
+        if d is not None and d * u < minimo:
+            salida.append({"pieza": c["bloque"], "punto": [c["x"], c["y"]], "distancia_m": round(d * u, 2)})
+    return salida
+
+
 def agrupar_cajas(cajas: list, holgura: float) -> list[list[int]]:
     """Grupos (indices) de cajas (x0,y0,x1,y1) que se tocan o quedan a <= holgura: las piezas sueltas con que se dibujo UN mueble."""
     padre = list(range(len(cajas)))
@@ -575,6 +595,20 @@ def receta_contorno(host: dict, op: dict) -> tuple[list, list]:
     por_lado = {str(k).strip().upper()[:1].replace("W", "O"): float(v) for k, v in (op.get("separaciones") or {}).items()}
     sep = float(op.get("separacion", SEPARACION_CONTORNO))
     s = {l: por_lado.get(l, sep) for l in LADOS}
+    lados = {str(l).strip().upper()[:1].replace("W", "O") for l in (op.get("lados") or "NSEO")}
+    avisos_l = []
+    muros = op.get("_muros") or []
+    if muros and not op.get("lados"):              # el lado pegado a un muro no se rodea: caeria dentro de la pared (cama, isla contra la pared)
+        dist = distancias_por_lado(r, muros)
+        for l in "NSEO":
+            if dist.get(l) is not None and dist[l] < s[l] + 0.10:
+                lados.discard(l)
+                avisos_l.append(f"Lado {l} sin piezas: el muro queda a {dist[l]:.2f} m del mueble.")
+    if not lados:
+        raise ErrorUbicacion("No queda ningun lado libre para rodear el mueble.")
+    for l in LADOS:                                  # un lado sin piezas no deja margen: las columnas terminan a la altura del borde del mueble
+        if l not in lados:
+            s[l] = 0.0
     x0, x1, y0, y1 = r["x0"] - s["O"], r["x1"] + s["E"], r["y0"] - s["S"], r["y1"] + s["N"]
     if x1 - x0 < SEPARACION_MINIMA or y1 - y0 < SEPARACION_MINIMA:
         raise ErrorUbicacion("Con esa separacion no queda un contorno donde colocar.")
@@ -585,12 +619,16 @@ def receta_contorno(host: dict, op: dict) -> tuple[list, list]:
     nv = int(op.get("verticales") or max(2, round((y1 - y0) / paso) + 1))
     if not (2 <= nh <= 40 and 2 <= nv <= 40):
         raise ErrorUbicacion("horizontales y verticales cuentan las esquinas: deben estar entre 2 y 40.")
-    pts = [(x0 + (x1 - x0) * i / (nh - 1), y) for y in (y0, y1) for i in range(nh)]
-    pts += [(x, y0 + (y1 - y0) * i / (nv - 1)) for x in (x0, x1) for i in range(1, nv - 1)]
+    pts = [(x0 + (x1 - x0) * i / (nh - 1), y) for y, l in ((y0, "S"), (y1, "N")) if l in lados for i in range(nh)]
+    for x, l in ((x0, "O"), (x1, "E")):
+        if l in lados:                              # una columna incluye su extremo si el lado de ese extremo no lo aporta
+            a = 0 if "S" not in lados else 1
+            b = nv if "N" not in lados else nv - 1
+            pts += [(x, y0 + (y1 - y0) * i / (nv - 1)) for i in range(a, b)]
     rot = math.radians(float(op.get("rotacion_grados", 0)))
     plan = [colocacion(prod, x, y, rot, bool(op.get("etiquetar", True)), "alrededor del mueble") for x, y in pts]
     detalle = ", ".join(f"{l} {v:g}" for l, v in s.items()) if por_lado else f"{sep:g}"
-    return plan, [f"{len(plan)} piezas alrededor, a {detalle} m del borde; entre centros {(x1 - x0) / (nh - 1):.2f} m (horizontal) y {(y1 - y0) / (nv - 1):.2f} m (vertical)."]
+    return plan, [f"{len(plan)} piezas alrededor, a {detalle} m del borde; entre centros {(x1 - x0) / (nh - 1):.2f} m (horizontal) y {(y1 - y0) / (nv - 1):.2f} m (vertical)."] + avisos_l
 
 
 def receta_en_puntos(host: dict, op: dict) -> tuple[list, list]:
@@ -643,7 +681,7 @@ RECETAS = {
 _COMUNES = {"producto", "etiquetar", "marco", "caja_completa", "lado", "cabecera", "cabecera_local"}
 OPCIONES_DE_RECETA = {
     "en_puntos": {"puntos", "rotacion_grados", "apuntar_a", "largo"}, "pared_frente": {"direccion", "n", "separacion"},
-    "tira_pared": {"direccion", "tira", "separacion", "margen"}, "contorno": {"separacion", "separaciones", "horizontales", "verticales", "paso", "rotacion_grados"},
+    "tira_pared": {"direccion", "tira", "separacion", "margen"}, "contorno": {"separacion", "separaciones", "horizontales", "verticales", "paso", "rotacion_grados", "lados"},
     "cama": {"ancho_cama", "margen_lateral", "filas", "margen_pies", "u_pies", "tira"}, "centro": {"du", "dv", "rotacion_grados"}, "mesa_4x": {"du", "dv"},
     "tira_borde": {"borde", "tira", "inset"}, "linea": {"n", "offset", "eje", "margen"}, "cortinero": {"separacion"},
     "cuadricula": {"filas", "columnas", "separacion_x", "separacion_y", "margen", "rotacion_grados"}}

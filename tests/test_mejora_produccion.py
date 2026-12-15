@@ -167,7 +167,8 @@ def test_avisa_si_dos_piezas_se_montan_y_calla_si_no(cad):
     assert len(r["choques"]) == 1 and "aviso_choques" in r
     r = server.ubicar_varios([puntos("simbiosis", [[2, 2.3]])])                                   # contra lo que ya estaba en el dibujo
     assert r["choques"]
-    assert "choques" not in server.ubicar_varios([puntos("cctevo58", [[5, 3.5]])])
+    r = server.ubicar_varios([puntos("cctevo58", [[5, 3.5]])])
+    assert r["choques"] == [] and r["choques_revisados"] == 1                                  # vacia = revisado y bien (no que falte la revision)
 
 
 def test_una_tira_larga_choca_solo_a_lo_largo_de_su_eje():
