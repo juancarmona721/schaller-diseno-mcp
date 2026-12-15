@@ -624,6 +624,24 @@ def _retirar_reemplazados(doc, reemplazos):
     return retirados, fallidos
 
 
+def ajustar_patron_linea(definicion, esc):
+    """La escala de insercion NO escala el patron de los tipos de linea (trazo y punto): un bloque en mm con patron a escala 400,
+    insertado a 0.001 en un plano en metros, queda con trazos de 100 m y se ve continuo. Se corrige UNA vez la definicion del bloque
+    (solo si el patron sigue sin ajustar: escala > 1 y bloque reducido), asi repetir la insercion no lo vuelve a multiplicar."""
+    if not esc or esc >= 1.0:
+        return 0
+    n = 0
+    for ent in definicion:
+        try:
+            ls = float(ent.LinetypeScale)
+            if ls > 1.0:
+                ent.LinetypeScale = ls * esc
+                n += 1
+        except Exception:
+            pass
+    return n
+
+
 def op_insertar(acad, doc, args):
     from sonda_escribir import candado, existe
     cols = args.get("colocaciones") or []
@@ -693,6 +711,10 @@ def op_insertar(acad, doc, args):
                 reintentar(lambda: setattr(ref, "ZScaleFactor", esc))
             escalas[nombre] = (esc, como)
             e = esc
+            try:
+                ajustar_patron_linea(doc.Blocks.Item(nombre), esc)
+            except Exception:
+                pass
         if c.get("largo_m") and c.get("tam_m"):           # pieza lineal adaptada a su anfitrion (cortinero): se estira SOLO en su eje hasta el largo pedido
             fx = e * float(c["largo_m"]) / float(c["tam_m"])
             reintentar(lambda: setattr(ref, "XScaleFactor", fx))

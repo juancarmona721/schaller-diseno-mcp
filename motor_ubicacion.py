@@ -283,7 +283,7 @@ def receta_tira_borde(host: dict, op: dict) -> tuple[list, list]:
     return [colocacion(op.get("tira", "durastrip_ip68"), x, y, m["rot"], bool(op.get("etiquetar", True)), "tira sobre el borde")], []
 
 
-CORTINERO_SEPARACION_M = 0.20     # m entre la ventana y la cinta del cortinero (criterio del equipo: 15 a 20 cm; 20 si nadie indica otra)
+CORTINERO_SEPARACION_M = 0.12     # m entre la ventana y la cinta del cortinero (criterio del equipo: 12 cm si nadie indica otra)
 
 
 def lado_interior(host: dict, zonas: list, u: float = 1.0) -> tuple[str, str]:
@@ -473,7 +473,7 @@ RECETAS = {
     "mesa_4x": (receta_mesa_4x, "4 productos 2x2 sobre una mesa (por defecto parlantes Ci160CRDS)."),
     "tira_borde": (receta_tira_borde, "Durastrip centrada en un borde (N/S/E/O) del anfitrion."),
     "linea": (receta_linea, "n productos a lo largo del eje largo del anfitrion. Requiere producto."),
-    "cortinero": (receta_cortinero, "Cinta de cortinero sobre una ventana (anfitrion = el bloque de la ventana): largo = ancho de esa ventana, a 20 cm, del lado del cuarto. Requiere producto."),
+    "cortinero": (receta_cortinero, "Cinta de cortinero sobre una ventana (anfitrion = el bloque de la ventana): largo = ancho de esa ventana, a 12 cm, del lado del cuarto. Requiere producto."),
     "cuadricula": (receta_cuadricula, "Rejilla centrada en el anfitrion (ej. un recinto). Requiere producto y filas+columnas (separacion_x/separacion_y en m opcionales: si faltan, reparto uniforme) O separacion_x+separacion_y (+ margen en m): coloca las que caben segun las medidas."),
 }
 

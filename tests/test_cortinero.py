@@ -1,4 +1,4 @@
-"""Cortinero sobre ventanas: la cinta se adapta al ancho de cada ventana, a 20 cm, del lado del cuarto. Y la guia con los criterios del equipo."""
+"""Cortinero sobre ventanas: la cinta se adapta al ancho de cada ventana, a 12 cm, del lado del cuarto. Y la guia con los criterios del equipo."""
 import math
 
 import pytest
@@ -21,13 +21,13 @@ def test_cortinero_a_20_cm_de_la_cara_del_lado_del_cuarto():
     cx = (VENT_H["x0"] + VENT_H["x1"]) / 2
     n, _ = mu.planear("cortinero", VENT_H, {"lado": "N", "producto": CINTA})
     s, _ = mu.planear("cortinero", VENT_H, {"lado": "S", "producto": CINTA})
-    assert n[0]["y"] == pytest.approx(VENT_H["y1"] + 0.20) and s[0]["y"] == pytest.approx(VENT_H["y0"] - 0.20)
+    assert n[0]["y"] == pytest.approx(VENT_H["y1"] + 0.12) and s[0]["y"] == pytest.approx(VENT_H["y0"] - 0.12)
     assert n[0]["x"] == pytest.approx(cx, abs=1e-3) and n[0]["rot"] == 0.0 and n[0]["ancla"] == "bbox"
     e, _ = mu.planear("cortinero", VENT_V, {"lado": "E", "producto": CINTA})
     o, _ = mu.planear("cortinero", VENT_V, {"lado": "O", "producto": CINTA})
-    assert e[0]["x"] == pytest.approx(VENT_V["x1"] + 0.20) and o[0]["x"] == pytest.approx(VENT_V["x0"] - 0.20)
+    assert e[0]["x"] == pytest.approx(VENT_V["x1"] + 0.12) and o[0]["x"] == pytest.approx(VENT_V["x0"] - 0.12)
     assert e[0]["rot"] == pytest.approx(math.pi / 2, abs=1e-3)
-    p, _ = mu.planear("cortinero", VENT_H, {"lado": "N", "producto": CINTA, "separacion": 0.15})     # el rango 15-20 cm se puede ajustar
+    p, _ = mu.planear("cortinero", VENT_H, {"lado": "N", "producto": CINTA, "separacion": 0.15})     # se puede ajustar
     assert p[0]["y"] == pytest.approx(VENT_H["y1"] + 0.15)
 
 
@@ -51,7 +51,7 @@ def test_cortinero_con_un_producto_registrado_desde_la_biblioteca(monkeypatch):
 def test_cortinero_en_unidades_del_dibujo_en_mm():
     v = {"nombre": "w", "x0": 0, "y0": 0, "x1": 2000.0, "y1": 200.0}                          # dibujo en mm real: ventana de 2 m
     plan, _ = mu.planear_en_unidades("cortinero", v, {"lado": "N", "producto": CINTA}, [], 0.001)
-    assert plan[0]["largo_m"] == pytest.approx(2.0) and plan[0]["y"] == pytest.approx(200.0 + 200.0)     # 20 cm = 200 unidades
+    assert plan[0]["largo_m"] == pytest.approx(2.0) and plan[0]["y"] == pytest.approx(200.0 + 120.0)     # 12 cm = 120 unidades
 
 
 def test_lado_interior_por_contorno_y_por_cercania():

@@ -1317,7 +1317,7 @@ def ubicar_en_anfitrion(receta: str, anfitrion: str | None = None, usar_seleccio
     Recetas (ver catalogo_ubicacion): cama (opciones.cabecera N/S/E/O; si el plano tiene muros se deduce sola; ancho_cama,
     margen_lateral, filas), pared_frente (parlantes Ci200QS en el primer muro frente al mueble, mirando a el), centro
     (producto, du, dv), mesa_4x, tira_borde (borde), linea (producto, n, offset), cortinero (producto = la cinta; anfitrion = el bloque de la ventana;
-    la cinta cubre el ancho de esa ventana, a 20 cm, del lado del cuarto: lo deduce de las zonas o se da opciones.lado).
+    la cinta cubre el ancho de esa ventana, a 12 cm, del lado del cuarto: lo deduce de las zonas o se da opciones.lado).
     Siempre revisa el ensayo (posiciones, avisos, omitidas) antes de ejecutar=True. En planos grandes exige `confirmacion`
     (CANDADO: el codigo que aparece en la linea de comandos de AutoCAD; pidelo a la persona, nunca lo inventes).
     Si no hay muros dibujados cerca, el motor NO adivina la cabecera ni la pared: pide indicarlas.

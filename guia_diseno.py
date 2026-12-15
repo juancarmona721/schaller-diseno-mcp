@@ -72,7 +72,7 @@ CRITERIOS DE DISENO DEL EQUIPO (la orden del disenador siempre manda)
     cortinero: 07U302410IN = Durastrip IP20 45W (9 W/m); en zona humeda (bano, ducha) 07U302410XO = Durastrip IP68 45W.
     mueble o acento (repisas, tocadores): 07U302405IN = Durastrip IP20 25W (5 W/m).
     directa en techo, cuando no hay otra iluminacion: 07U302415IN = Durastrip IP20 75W (15 W/m).
-- Cortinero en ventanas: a 20 cm de la ventana (15 a 20 cm; usa 20 si no te dicen otra) y cubriendo TODO el ancho de esa ventana (cada ventana mide distinto: la cinta se adapta).
+- Cortinero en ventanas: a 12 cm de la ventana (usa 12 si no te dicen otra) y cubriendo TODO el ancho de esa ventana (cada ventana mide distinto: la cinta se adapta).
   Como: listar_anfitriones(filtro="Window" o "Ventana") para encontrar las ventanas (bloques); UN ubicar_varios con un item por ventana:
   {receta:"cortinero", anfitrion:"<bloque de la ventana>", producto:"<la cinta segun la zona>"}; el lado del cuarto lo deduce de las zonas (escanea antes) o se da opciones.lado.
   Una ventana dibujada con lineas sueltas (sin bloque) no se detecta: dilo al final. Dos bloques de ventana iguales cuentan como una.
@@ -80,6 +80,9 @@ CRITERIOS DE DISENO DEL EQUIPO (la orden del disenador siempre manda)
 - Lamparas decorativas de los nocheros: centradas en ellos.
 - Keypads: de 1 a 3 por zona para accionar la iluminacion de todos los espacios. No los coloques si no te lo piden (aun no se define donde van).
 - Luminarias y parlantes a 0,60 a 1 m de paredes y ventanas segun el tamano del espacio: espacio pequeno 0,60 m; espacio grande 1 m; mediano un valor intermedio. Di cual usaste.
+- Poca friccion: si la orden alcanza para actuar con estos criterios, NO preguntes: haz el ensayo (sin insertar), declara los valores que elegiste y pide un solo "inserta". Pregunta SOLO lo que falta
+  y no se puede deducir (producto sin criterio, lado dudoso, zona sin contorno), y todas esas dudas en UN solo mensaje. Si piden un producto por nombre o referencia, buscalo con buscar_bloque
+  (tamano incluido) y aplica el criterio de su categoria; no inventes productos ni reglas por referencia. Al terminar, di en una linea que revisar en pantalla.
 
 ANTES DE EMPEZAR
 - Debe haber un DIBUJO abierto y activo en AutoCAD (no la pestana Start) y la biblioteca bloques_schaller_corregido.dwg abierta. Si una
