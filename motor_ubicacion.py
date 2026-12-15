@@ -55,6 +55,28 @@ TOL_DUPLICADO = 0.30          # m: mismo bloque a menos de esto de una posicion 
 SEPARACION_MINIMA = 0.15      # m entre dos luminarias del mismo plan (aviso, no error)
 
 
+def agrupar_cajas(cajas: list, holgura: float) -> list[list[int]]:
+    """Grupos (indices) de cajas (x0,y0,x1,y1) que se tocan o quedan a <= holgura: las piezas sueltas con que se dibujo UN mueble."""
+    padre = list(range(len(cajas)))
+
+    def raiz(i):
+        while padre[i] != i:
+            padre[i] = padre[padre[i]]
+            i = padre[i]
+        return i
+    orden = sorted(range(len(cajas)), key=lambda i: cajas[i][0])
+    for a, i in enumerate(orden):
+        for j in orden[a + 1:]:
+            if cajas[j][0] > cajas[i][2] + holgura:
+                break
+            if cajas[j][1] <= cajas[i][3] + holgura and cajas[i][1] <= cajas[j][3] + holgura:
+                padre[raiz(i)] = raiz(j)
+    grupos = {}
+    for i in range(len(cajas)):
+        grupos.setdefault(raiz(i), []).append(i)
+    return list(grupos.values())
+
+
 class ErrorUbicacion(ValueError):
     """Peticion que no se puede resolver (receta o producto desconocido, datos que faltan)."""
 
@@ -481,19 +503,101 @@ def receta_pared_frente(host: dict, op: dict) -> tuple[list, list]:
     prod = op.get("producto", "ci200qs")
     n = int(op.get("n", 2))
     sep = float(op.get("separacion", 1.30))
-    rot = rot_para_apuntar(prod, -dx, -dy)                      # la rejilla mira hacia el anfitrion
+    avisos = []
+    if PRODUCTOS.get(ALIAS_PRODUCTOS.get(str(prod).lower(), str(prod).lower()), {}).get("frente") is None:      # un downlight no "mira" a ningun lado
+        rot = 0.0
+        avisos.append(f"'{prod}' no tiene frente definido: se coloca sin girar.")
+    else:
+        rot = rot_para_apuntar(prod, -dx, -dy)                  # la rejilla mira hacia el anfitrion
     plan = []
     for i in range(n):
         off = (i - (n - 1) / 2) * sep
         x, y = (hx + off, hy) if lado in ("N", "S") else (hx, hy + off)
         plan.append(colocacion(prod, x, y, rot, bool(op.get("etiquetar", True)), f"en el muro {lado} a {dist:.2f} m, mirando al anfitrion"))
-    return plan, []
+    return plan, avisos
+
+
+def _tira_con_largo(prod: str, x: float, y: float, rot: float, largo: float, nota: str) -> dict:
+    """Una pieza lineal estirada a `largo` m (la sonda la estira en su eje y centra su dibujo en el punto)."""
+    if largo < 0.1:
+        raise ErrorUbicacion(f"El largo pedido ({largo:g} m) es demasiado corto.")
+    c = colocacion(prod, x, y, rot, False, nota)
+    c["largo_m"], c["ancla"] = round(largo, 3), "bbox"
+    return c
+
+
+def receta_tira_pared(host: dict, op: dict) -> tuple[list, list]:
+    """UNA tira que cubre TODO el largo de una pared vista desde el anfitrion (p. ej. la pared de enfrente de la cama). Requiere muros dibujados.
+
+    La pared es la primera en `direccion` (N/S/E/O); si se da `cabecera` (o se deduce en una cama), es la de los pies. Su largo se mide con rayos a lo largo de
+    ella hasta los muros que la cierran. Opciones: producto, direccion o cabecera, separacion (0.05 m a la pared), margen (0: cuanto deja libre en cada punta)."""
+    prod = op.get("producto") or op.get("tira")
+    if not prod:
+        raise ErrorUbicacion("receta 'tira_pared' necesita producto (la cinta).")
+    r, muros = rect(host), op.get("_muros") or []
+    lado = str(op.get("direccion") or "").strip().upper()[:1].replace("W", "O")
+    if not lado and op.get("cabecera"):
+        lado = {"N": "S", "S": "N", "E": "O", "O": "E", "W": "E"}.get(str(op["cabecera"]).strip().upper()[:1], "")
+    if lado not in LADOS:
+        raise ErrorUbicacion("receta 'tira_pared' necesita direccion (N/S/E/O: hacia que pared) o cabecera.")
+    dx, dy = LADOS[lado]
+    dist, _ = rayo_a_muros(r["cx"], r["cy"], dx, dy, muros)
+    if dist is None:
+        raise ErrorUbicacion(f"No hay muro al {lado} del anfitrion en {DIST_MAX_RAYO:g} m.")
+    sep, margen = float(op.get("separacion", 0.05)), float(op.get("margen", 0.0) or 0.0)
+    bx, by = r["cx"] + dx * (dist - 0.10), r["cy"] + dy * (dist - 0.10)        # se mide a 10 cm de la pared, por dentro del cuarto
+    ux, uy = abs(dy), abs(dx)                                                  # direccion a lo largo de la pared
+    d1, _ = rayo_a_muros(bx, by, ux, uy, muros, 30.0)
+    d0, _ = rayo_a_muros(bx, by, -ux, -uy, muros, 30.0)
+    if d0 is None or d1 is None:
+        raise ErrorUbicacion(f"Encontre la pared {lado} (a {dist:.2f} m) pero no los muros que la cierran en sus extremos: no se su largo. Usa en_puntos con producto, "
+                             "un punto y largo (m).")
+    largo = d0 + d1 - 2 * margen
+    medio = (d1 - d0) / 2
+    x, y = r["cx"] + dx * (dist - sep) + ux * medio, r["cy"] + dy * (dist - sep) + uy * medio
+    return ([_tira_con_largo(prod, x, y, 0.0 if ux else math.pi / 2, largo, f"pared {lado} completa: {largo:.2f} m")],
+            [f"Tira de {largo:.2f} m en la pared {lado}, a {sep * 100:g} cm de ella (la pared mide {d0 + d1:.2f} m entre muros)."])
+
+
+SEPARACION_CONTORNO = 0.35     # m de una pieza al borde del mueble que rodea, si nadie indica otra
+PASO_CONTORNO = 0.60           # m aproximados entre piezas alrededor de un mueble, si no se dice cuantas
+
+
+def receta_contorno(host: dict, op: dict) -> tuple[list, list]:
+    """RODEA un mueble (isla, mesa): piezas sobre un rectangulo por fuera de su contorno, con una en cada esquina y reparto igual en cada lado.
+
+    Opciones: producto; separacion (m por fuera del borde, 0.35) o separaciones {"N":..,"S":..,"E":..,"O":..} (p. ej. la mitad de cada corredor);
+    horizontales y verticales = cuantas piezas por lado CONTANDO las esquinas (minimo 2); o paso (m aproximados entre piezas, 0.60)."""
+    prod = op.get("producto")
+    if not prod:
+        raise ErrorUbicacion("receta 'contorno' necesita producto.")
+    r = rect(host)
+    por_lado = {str(k).strip().upper()[:1].replace("W", "O"): float(v) for k, v in (op.get("separaciones") or {}).items()}
+    sep = float(op.get("separacion", SEPARACION_CONTORNO))
+    s = {l: por_lado.get(l, sep) for l in LADOS}
+    x0, x1, y0, y1 = r["x0"] - s["O"], r["x1"] + s["E"], r["y0"] - s["S"], r["y1"] + s["N"]
+    if x1 - x0 < SEPARACION_MINIMA or y1 - y0 < SEPARACION_MINIMA:
+        raise ErrorUbicacion("Con esa separacion no queda un contorno donde colocar.")
+    paso = float(op.get("paso") or PASO_CONTORNO)
+    if paso <= 0:
+        raise ErrorUbicacion("paso debe ser mayor que 0.")
+    nh = int(op.get("horizontales") or max(2, round((x1 - x0) / paso) + 1))
+    nv = int(op.get("verticales") or max(2, round((y1 - y0) / paso) + 1))
+    if not (2 <= nh <= 40 and 2 <= nv <= 40):
+        raise ErrorUbicacion("horizontales y verticales cuentan las esquinas: deben estar entre 2 y 40.")
+    pts = [(x0 + (x1 - x0) * i / (nh - 1), y) for y in (y0, y1) for i in range(nh)]
+    pts += [(x, y0 + (y1 - y0) * i / (nv - 1)) for x in (x0, x1) for i in range(1, nv - 1)]
+    rot = math.radians(float(op.get("rotacion_grados", 0)))
+    plan = [colocacion(prod, x, y, rot, bool(op.get("etiquetar", True)), "alrededor del mueble") for x, y in pts]
+    detalle = ", ".join(f"{l} {v:g}" for l, v in s.items()) if por_lado else f"{sep:g}"
+    return plan, [f"{len(plan)} piezas alrededor, a {detalle} m del borde; entre centros {(x1 - x0) / (nh - 1):.2f} m (horizontal) y {(y1 - y0) / (nv - 1):.2f} m (vertical)."]
 
 
 def receta_en_puntos(host: dict, op: dict) -> tuple[list, list]:
     """Un producto en cada punto EXACTO [[x, y], ...]: los puntos confirmados por el usuario (guardados en el perfil del proyecto) o dados a mano.
 
-    Opciones: producto, puntos, rotacion_grados (0), apuntar_a [x, y] (para productos direccionales: cada uno se gira hacia ese punto).
+    Opciones: producto, puntos, rotacion_grados (0), apuntar_a [x, y] (para productos direccionales: cada uno se gira hacia ese punto),
+    largo (m; solo cintas: UNA tira continua de ese largo centrada en cada punto; no la armes con tramos).
     No calcula nada del anfitrion: sirve cuando la posicion ya se conoce (compartimento de un bano, poceta, proyectores de una sala).
     """
     prod = op.get("producto")
@@ -511,7 +615,10 @@ def receta_en_puntos(host: dict, op: dict) -> tuple[list, list]:
         except (TypeError, ValueError, IndexError):
             raise ErrorUbicacion(f"punto invalido {p!r}: cada punto debe ser [x, y].")
         rot = rot_para_apuntar(clave, float(objetivo[0]) - x, float(objetivo[1]) - y) if objetivo else rot0
-        plan.append(colocacion(prod, x, y, rot, bool(op.get("etiquetar", True)), "en punto indicado"))
+        if op.get("largo"):
+            plan.append(_tira_con_largo(prod, x, y, rot, float(op["largo"]), f"tira de {float(op['largo']):g} m en punto indicado"))
+        else:
+            plan.append(colocacion(prod, x, y, rot, bool(op.get("etiquetar", True)), "en punto indicado"))
     return plan, []
 
 
@@ -521,6 +628,8 @@ OPCIONES_DEL_PERFIL = {"cabecera", "cabecera_local", "ancho_cama", "filas", "mar
 RECETAS = {
     "en_puntos": (receta_en_puntos, "Producto en puntos exactos [[x,y],...] (calculados por ti, confirmados en el perfil o dados a mano). No necesita anfitrion; opcional apuntar_a o rotacion_grados."),
     "pared_frente": (receta_pared_frente, "Parlantes de pared en el primer muro que mira el anfitrion (rayo), orientados hacia el. Requiere muros."),
+    "tira_pared": (receta_tira_pared, "UNA cinta que cubre toda una pared (p. ej. la de enfrente de la cama: anfitrion = la cama). Mide la pared sola. Requiere producto y muros."),
+    "contorno": (receta_contorno, "Rodea un mueble (isla, mesa) por fuera: una pieza en cada esquina y reparto igual. Requiere producto; separacion, horizontales/verticales o paso."),
     "cama": (receta_cama, "Tira Durastrip en la cabecera + 6 CCTEvo (2 filas laterales + 2 a los pies). Requiere cabecera N/S/E/O."),
     "centro": (receta_centro, "1 producto centrado en el anfitrion (suspension sobre mesa, parlante de bano/estar). Requiere producto."),
     "mesa_4x": (receta_mesa_4x, "4 productos 2x2 sobre una mesa (por defecto parlantes Ci160CRDS)."),
@@ -529,6 +638,20 @@ RECETAS = {
     "cortinero": (receta_cortinero, "Cinta de cortinero sobre una ventana (anfitrion = el bloque de la ventana): largo = ancho de esa ventana, a 12 cm, del lado del cuarto. Requiere producto."),
     "cuadricula": (receta_cuadricula, "Rejilla centrada en el anfitrion (ej. un recinto). Requiere producto y filas+columnas (separacion_x/separacion_y en m opcionales: si faltan, reparto uniforme) O separacion_x+separacion_y (+ margen en m): coloca las que caben segun las medidas."),
 }
+
+
+_COMUNES = {"producto", "etiquetar", "marco", "caja_completa", "lado", "cabecera", "cabecera_local"}
+OPCIONES_DE_RECETA = {
+    "en_puntos": {"puntos", "rotacion_grados", "apuntar_a", "largo"}, "pared_frente": {"direccion", "n", "separacion"},
+    "tira_pared": {"direccion", "tira", "separacion", "margen"}, "contorno": {"separacion", "separaciones", "horizontales", "verticales", "paso", "rotacion_grados"},
+    "cama": {"ancho_cama", "margen_lateral", "filas", "margen_pies", "u_pies", "tira"}, "centro": {"du", "dv", "rotacion_grados"}, "mesa_4x": {"du", "dv"},
+    "tira_borde": {"borde", "tira", "inset"}, "linea": {"n", "offset", "eje", "margen"}, "cortinero": {"separacion"},
+    "cuadricula": {"filas", "columnas", "separacion_x", "separacion_y", "margen", "rotacion_grados"}}
+
+
+def opciones_ignoradas(receta: str, opciones: dict | None) -> list[str]:
+    """Opciones que la receta NO usa. Se avisan: antes se descartaban en silencio y quien las pedia (p. ej. `largo`) creia que se habian aplicado."""
+    return sorted(k for k in (opciones or {}) if not str(k).startswith("_") and k not in _COMUNES | OPCIONES_DE_RECETA.get(receta, set()))
 
 
 # ----------------------------------------------------------------------------------------------------------------- marco local del anfitrion
@@ -682,6 +805,11 @@ def planear(receta: str, host: dict, opciones: dict | None = None, muros=None) -
     if inst and receta != "en_puntos" and not es_ortogonal(inst.get("rot_rad", 0.0)):
         previos.append(f"Anfitrion girado {math.degrees(inst['rot_rad']) % 360:.1f} grados y no pude leer la caja de su definicion: el calculo usa su caja "
                        "envolvente en el plano y puede no coincidir con el mueble. Revisa el resultado.")
+    if receta in ("tira_pared", "pared_frente") and not op.get("cabecera") and not op.get("direccion"):      # la pared de los pies, si la cabecera se deduce sin duda
+        lado, dist = inferir_cabecera(rect(host), op["_muros"])
+        if lado:
+            op["cabecera"] = lado
+            previos.append(f"Cabecera {lado} deducida por rayos a muros: se usa la pared de enfrente.")
     if receta == "cama" and not op.get("cabecera"):
         lado, dist = inferir_cabecera(rect(host), op["_muros"])
         if not lado:

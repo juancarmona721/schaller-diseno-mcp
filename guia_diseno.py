@@ -10,14 +10,17 @@ ESENCIAL (el disenador manda; lo que el diga anula estos criterios)
 1. ACTUA: si la orden alcanza, coloca con ubicar_varios(ejecutar=True) sin pedir ensayo ni aprobacion (se deshace). Ensayo solo si el disenador lo pide. Pregunta solo lo que
    no puedas deducir del plano, todo en UN mensaje, y sigue con lo demas. Al final informa en breve: que pusiste, que supusiste, que omitiste.
 2. PRODUCTOS: busca por NOMBRE con buscar_bloque. No hay hoja de productos ni hace falta: no la pidas.
-3. EJE: varias piezas van sobre un mismo eje (horizontal o vertical), sin montarse entre si ni sobre muebles que no toquen.
-4. DISTANCIA a paredes y ventanas: 0,60 m en espacio pequeno, 1 m en grande, intermedia en mediano. En una fila: receta "linea" con margen (m). Di cual usaste.
-5. PAREJAS solo si las piden. Entre centros: pieza hasta 200 mm, 20-30 cm; 200-300 mm, 40-50 cm; mas de 300 mm, 60 cm.
-6. CORTINERO (cinta en ventanas o cortinas): receta "cortinero" con 'Durastrip IP20 45W' (zona humeda: 'Durastrip IP68 45W'), un item por ventana. Va a 12 cm y cubre todo el ancho.
-7. CAMA: downlights no encima del cabecero; a 1,20-1,50 m de su pared. Lamparas de nochero, centradas en el nochero.
-8. ZONAS: para "la sala", "la cocina" o "zona 7" usa escanear_zonas y consultar_zona. Si no trae contorno, dilo: lo que coloques ahi es aproximado.
-9. PUNTOS CALCULADOS POR TI: receta "en_puntos" SIN anfitrion. No uses insertar_bloques.
-10. El aviso de unidades (mm/metros) ya esta corregido por el MCP: no lo repitas ni preguntes por el.
+3. SIN PANTALLA: no tomes capturas, no controles el escritorio ni escribas en AutoCAD. Las medidas salen del MCP: posicion de un mueble, listar_anfitriones(cerca_de=...);
+   comprobar lo colocado, `medido` y `choques` de ubicar_varios. Si un dato no esta, dilo: no lo estimes mirando una imagen.
+4. EJE: varias piezas van sobre un mismo eje (horizontal o vertical), sin montarse entre si ni sobre muebles que no toquen.
+5. DISTANCIA a paredes y ventanas: 0,60 m en espacio pequeno, 1 m en grande, intermedia en mediano. En una fila: receta "linea" con margen (m). Di cual usaste.
+6. PAREJAS solo si las piden. Entre centros: pieza hasta 200 mm, 20-30 cm; 200-300 mm, 40-50 cm; mas de 300 mm, 60 cm.
+7. CORTINERO (cinta en ventanas o cortinas): receta "cortinero" con 'Durastrip IP20 45W' (zona humeda: 'Durastrip IP68 45W'), un item por ventana. Va a 12 cm y cubre todo el ancho.
+8. MUEBLES Y PAREDES: rodear una isla o mesa, receta "contorno". Cinta en toda una pared, "tira_pared". La isla puede venir en `muebles_sueltos` con exento: true.
+9. CAMA: downlights no encima del cabecero; a 1,20-1,50 m de su pared. Lamparas de nochero, centradas en el nochero.
+10. ZONAS: para "la sala", "la cocina" o "zona 7" usa escanear_zonas y consultar_zona. Si no trae contorno, dilo: lo que coloques ahi es aproximado.
+11. PUNTOS CALCULADOS POR TI: receta "en_puntos" SIN anfitrion. No uses insertar_bloques.
+12. El aviso de unidades (mm/metros) ya esta corregido por el MCP: no lo repitas ni preguntes por el.
 """
 
 FLUJO = """\
@@ -125,7 +128,7 @@ FLUJO NORMAL
 2. Si el plano no trae nombres de ambientes o hay bloques anonimos (p. ej. Gruppo-120), usa las sugerencias_roles: elige el rol mas probable segun
    tamano y posicion, registralo con perfil_proyecto(accion="rol") y declaralo como supuesto. Un rol dudoso que no necesitas, ignoralo.
 3. Elige el anfitrion (el mueble sobre el que se ubica): listar_anfitriones, o el que el usuario tenga SELECCIONADO en AutoCAD.
-4. ubicar_varios(items=[{receta, anfitrion, opciones?}, ...], ejecutar=True): TODO el diseno de una vez. Recetas: cama, pared_frente, centro, mesa_4x,
+4. ubicar_varios(items=[{receta, anfitrion, opciones?}, ...], ejecutar=True): TODO el diseno de una vez. Recetas: cama, pared_frente, tira_pared, contorno, centro, mesa_4x,
    tira_borde, linea, cortinero y en_puntos (catalogo_ubicacion las lista). ubicar_en_anfitrion es lo mismo para UNA sola ubicacion.
    - Aplica solo los atributos guardados del mueble (opciones_del_perfil): no los repitas ni los preguntes.
    - Si el perfil trae "puntos" (o puntos_*) confirmados para un mueble, usa la receta en_puntos con ellos: son exactos.

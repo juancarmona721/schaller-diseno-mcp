@@ -320,6 +320,56 @@ def op_anfitriones(doc, args):
     return {"ok": True, "total": len(res), "anfitriones": res[:limite], "unidad_m": u, **({"aviso_unidades": aviso_u} if aviso_u else {})}
 
 
+FILTRO_MUEBLES = "*MUEBLE*,*MOBILI*,*AMOBLA*,*FURN*,*MILLWORK*,*CARPINT*,*COCINA*,*CASEWORK*,*ARRED*"
+MAX_PIEZAS_MUEBLE = 6000
+
+
+def op_muebles_sueltos(doc, args):
+    """Muebles dibujados con LINEAS Y POLILINEAS sueltas (sin bloque), como una isla de cocina: agrupa las piezas que se tocan en la misma capa.
+
+    `exento` = True si no tiene un muro a menos de 0,40 m de ninguno de sus lados (una isla; un mueble pegado a la pared no lo es)."""
+    ss0, ents0 = _inserts(doc)
+    try:
+        u, aviso_u = _unidad_efectiva(doc, ents0)
+    finally:
+        ss0.Delete()
+    centro, radio = args.get("cerca_de"), float(args.get("radio") or 15.0) / u
+    por_capa, muros = {}, []
+    ss = _conjunto(doc, "SS_DISENO_MUE", 5, None, None, [0, 8], ["LINE,LWPOLYLINE,POLYLINE", f"{FILTRO_MUEBLES},{FILTRO_MUROS}"])
+    try:
+        for i in range(min(ss.Count, MAX_PIEZAS_MUEBLE)):
+            try:
+                e = ss.Item(i)
+                capa, a = str(e.Layer), _bbox(e)
+                if capa in CAPAS_SCH or (centro and (a[2] < centro[0] - radio or a[0] > centro[0] + radio or a[3] < centro[1] - radio or a[1] > centro[1] + radio)):
+                    continue
+                if any(p in capa.upper() for p in ("MURO", "WALL", "TABIQUE", "PARED")):
+                    muros += _segmentos(e)
+                else:
+                    por_capa.setdefault(capa, []).append(a)
+            except Exception:
+                pass
+    finally:
+        ss.Delete()
+    res = []
+    for capa, cajas in por_capa.items():
+        for g in motor_ubicacion.agrupar_cajas(cajas, 0.02 / u):
+            x0, y0 = min(cajas[i][0] for i in g), min(cajas[i][1] for i in g)
+            x1, y1 = max(cajas[i][2] for i in g), max(cajas[i][3] for i in g)
+            w, h = (x1 - x0) * u, (y1 - y0) * u
+            if min(w, h) < 0.35 or max(w, h) > 12:
+                continue
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+            m = [tuple(v * u for v in s) for s in muros]
+            dist = motor_ubicacion.distancias_por_lado(motor_ubicacion.rect({"x0": x0 * u, "y0": y0 * u, "x1": x1 * u, "y1": y1 * u}), m)
+            res.append({"nombre": f"mueble@{cx:.2f},{cy:.2f}", "capa": capa, "x0": round(x0, 3), "y0": round(y0, 3), "x1": round(x1, 3), "y1": round(y1, 3),
+                        "w": round(x1 - x0, 3), "h": round(y1 - y0, 3), "ancho_m": round(w, 2), "alto_m": round(h, 2), "piezas": len(g),
+                        "exento": all(d is None or d > 0.40 for d in dist.values()), "distancia_a_muros_m": dist,
+                        **({"distancia": round(math.hypot(cx - centro[0], cy - centro[1]) * u, 2)} if centro else {})})
+    res.sort(key=lambda q: (q.get("distancia", 0), -q["ancho_m"] * q["alto_m"]))
+    return {"ok": True, "muebles": res[:60], "unidad_m": u, **({"aviso_unidades": aviso_u} if aviso_u else {})}
+
+
 def _resolver_anfitrion(doc, args):
     """(entidad, None) o (None, error)."""
     if args.get("usar_seleccion"):
@@ -677,6 +727,7 @@ def op_insertar(acad, doc, args):
     operacion = args.get("operacion") or None
     diario = None
     marcadas, fallos_xdata = 0, 0
+    medido = []                                              # [bloque, ancho_m, alto_m] de cada pieza YA insertada, leido de AutoCAD
     if operacion:
         try:
             doc.RegisteredApplications.Add(operaciones.APP_XDATA)        # una vez por documento; si ya esta registrada, AutoCAD avisa y se ignora
@@ -728,6 +779,9 @@ def op_insertar(acad, doc, args):
                           "Revisa; si es esperado, marca ancla 'bbox' en el catalogo.")
         real = max(a[2] - a[0], a[3] - a[1]) * unidad_m           # tamano real en metros, tras insertar
         esperado = c.get("largo_m") or c.get("tam_m")
+        medido.append([c["bloque"], round((a[2] - a[0]) * unidad_m, 2), round((a[3] - a[1]) * unidad_m, 2)])
+        if c.get("largo_m") and abs(real - c["largo_m"]) > max(0.03, 0.02 * c["largo_m"]):
+            avisos.append(f"{c['bloque']}: se pidio de {c['largo_m']:.2f} m y quedo de {real:.2f} m.")
         if esperado and not 0.6 <= real / esperado <= 1.7:
             avisos.append(f"{c['bloque']}: mide {real:.3g} m y se esperaban ~{esperado} m (escala {e:g}, {escalas[c['bloque']][1]}). Revisa en pantalla.")
         if c.get("ancla") != "bbox":
@@ -750,7 +804,11 @@ def op_insertar(acad, doc, args):
             diario.checkpoint(operacion["id"], len(handles))              # solo escribe cada N piezas
     _etapa_insercion.__exit__(None, None, None)
     capa_activa.restaurar()
-    res = {"ok": True, "ejecutado": True, "insertados": len(cols), "handles": handles, "avisos": avisos,
+    try:
+        doc.Regen(0)                                         # vista activa: que el disenador vea lo nuevo sin tener que escribir REGEN
+    except Exception:
+        pass
+    res = {"ok": True, "ejecutado": True, "medido": medido, "insertados": len(cols), "handles": handles, "avisos": avisos,
            "bloques_importados": origenes, "escalas_aplicadas": {k: v[0] for k, v in escalas.items()},
            "desviacion_max_m": round(desv_max, 3), "objetos_en_modelo": total}
     if operacion:
@@ -866,6 +924,8 @@ def main():
         op = args.get("op")
         if op == "anfitriones":
             return reintentar(lambda: op_anfitriones(doc, args))     # lecturas: se pueden repetir sin riesgo
+        if op == "muebles_sueltos":
+            return reintentar(lambda: op_muebles_sueltos(doc, args))
         if op == "contexto":
             return reintentar(lambda: op_contexto(doc, args))
         if op == "contexto_varios":

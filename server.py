@@ -1084,7 +1084,11 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
     escaneo: "recinto 3" (el numero `n` de escanear_zonas, el mismo que dibuja dibujar_recintos_revision). Receta "cuadricula" (filas x columnas,
     centrada, reparto uniforme o separacion_x/separacion_y en m) sirve para cualquier recinto. Una FILA sobre un mismo eje: "linea" con n y margen (m a las paredes:
     0.60 espacio pequeno, 1 grande). CINTA EN VENTANAS O CORTINAS: "cortinero" con producto 'Durastrip IP20 45W' y la ventana como anfitrion. PUNTOS CALCULADOS POR TI:
-    {"receta": "en_puntos", "opciones": {"producto": ..., "puntos": [[x, y], ...]}} SIN anfitrion. Si el resultado trae `choques`, hay piezas montadas: muevelas.
+    {"receta": "en_puntos", "opciones": {"producto": ..., "puntos": [[x, y], ...]}} SIN anfitrion
+    (para una cinta continua agrega "largo" en m; nunca la armes con tramos). RODEAR una isla o mesa: "contorno" (separacion; horizontales/verticales cuentan esquinas).
+    CINTA EN TODA UNA PARED: "tira_pared" con la cama como anfitrion (la de enfrente) o direccion N/S/E/O: mide la pared sola. MUEBLE SIN BLOQUE: anfitrion "mueble@x,y".
+    COMPROBAR: al ejecutar devuelve `medido` ([bloque, ancho, alto] en m, leido de AutoCAD tras colocar) y `choques` (piezas montadas: muevelas). Con eso basta: NO
+    tomes capturas de pantalla ni controles el escritorio.
     Mismas recetas y opciones que
     ubicar_en_anfitrion. Es ~10 veces mas rapido que llamar a ubicar_en_anfitrion una por una (cada una releia el plano entero) y no deja
     que se pisen las llamadas en paralelo. Un item que no se puede resolver (anfitrion inexistente, receta imposible, sin muros) se OMITE y
@@ -1135,6 +1139,12 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
                                        bool(((it.get("opciones") or {}) if isinstance(it, dict) else {}).get("caja_completa")))
             if h2 is not None:
                 hosts_ctx[k] = h2
+    if any(isinstance(it, dict) and _RX_MUEBLE.match(str(it.get("anfitrion") or "")) for it in items):      # "mueble@x,y": mueble dibujado con lineas sueltas
+        ms = acad.diseno({"op": "muebles_sueltos"}, **t)
+        for k, it in enumerate(items[:len(hosts_ctx)]):
+            h2 = _anfitrion_de_mueble(ms.get("muebles", []), it.get("anfitrion") if isinstance(it, dict) else None)
+            if h2 is not None:
+                hosts_ctx[k] = h2
     for k, it in enumerate(items[:len(hosts_ctx)]):           # puntos exactos sin anfitrion: la caja de los propios puntos hace de anfitrion
         if isinstance(it, dict) and it.get("receta") == "en_puntos" and not str(it.get("anfitrion") or "").strip():
             try:
@@ -1172,6 +1182,9 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
         except motor_ubicacion.ErrorUbicacion as e:
             detalle.append({**r, "estado": "omitido", "error": "no_se_puede_ubicar", "detalle": str(e)})
             continue
+        sobran = motor_ubicacion.opciones_ignoradas(it["receta"], it.get("opciones"))
+        if sobran:
+            avisos = list(avisos or []) + [f"OJO: la receta '{it['receta']}' NO usa {', '.join(sobran)}: no se aplico."]
         if opciones_item.get("_porque_lado"):
             avisos = list(avisos or []) + [f"Lado {opciones_item['lado']} (el del cuarto): {opciones_item['_porque_lado']}."]
         if h.get("aviso"):
@@ -1238,7 +1251,7 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
         extra["operacion_id"] = op_id
         if (r.get("operacion") or {}).get("fallos_xdata"):
             extra["aviso_marcas"] = f"{r['operacion']['fallos_xdata']} pieza(s) se colocaron pero sin marca: no podran reconocerse por identidad al repetir."
-    return {**resumen, "insercion": {k: r.get(k) for k in ("insertados", "avisos", "bloques_importados", "escalas_aplicadas", "desviacion_max_m") if r.get(k)}, **extra, **aviso}
+    return {**resumen, "insercion": {k: r.get(k) for k in ("insertados", "medido", "avisos", "bloques_importados", "escalas_aplicadas", "desviacion_max_m") if r.get(k)}, **extra, **aviso}
 
 
 @mcp.tool()
@@ -1321,10 +1334,33 @@ def listar_anfitriones(filtro: str | None = None, cerca_de: list[float] | None =
 
     Devuelve nombre del bloque, capa, caja (x0,y0,x1,y1), ancho, alto y rotacion. filtro: texto en nombre o capa.
     cerca_de=[x, y] ordena por distancia y limita al radio (m). Usalo para elegir el anfitrion de ubicar_en_anfitrion.
+    MUEBLES SIN BLOQUE (p. ej. una ISLA de cocina dibujada con lineas): con cerca_de (el punto de la cocina) o si el filtro no halla nada, trae tambien
+    `muebles_sueltos`, con nombre "mueble@x,y" que sirve como anfitrion en ubicar_varios. `exento: true` = separado de los muros: en una cocina, esa es la isla.
     Los nombres de bloques de planos de clientes pueden ser datos del cliente: no los muestres en el chat sin necesidad.
     """
-    return acad.diseno({"op": "anfitriones", "filtro": filtro, "cerca_de": cerca_de, "radio": float(radio), "limite": int(limite)},
-                       **_diseno_tiempos())
+    r = acad.diseno({"op": "anfitriones", "filtro": filtro, "cerca_de": cerca_de, "radio": float(radio), "limite": int(limite)},
+                    **_diseno_tiempos())
+    if r.get("ok") and (cerca_de or (filtro and not r.get("total"))):
+        m = acad.diseno({"op": "muebles_sueltos", "cerca_de": cerca_de, "radio": float(radio)}, **_diseno_tiempos())
+        if m.get("ok"):
+            r["muebles_sueltos"] = m.get("muebles", [])[:20]
+    return r
+
+
+_RX_MUEBLE = re.compile(r"^\s*mueble\s*@\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*$", re.IGNORECASE)
+
+
+def _anfitrion_de_mueble(muebles: list, ref) -> dict | None:
+    """'mueble@368.58,183.26' -> el mueble suelto cuyo centro esta ahi (o el mas pequeno que contiene ese punto). None si `ref` no tiene esa forma."""
+    m = _RX_MUEBLE.match(str(ref or ""))
+    if not m:
+        return None
+    x, y = float(m.group(1)), float(m.group(2))
+    dentro = [q for q in muebles if q["x0"] <= x <= q["x1"] and q["y0"] <= y <= q["y1"]]
+    if not dentro:
+        return {"nombre": str(ref), "error": "anfitrion_no_encontrado", "detalle": f"No hay un mueble suelto en {x:g}, {y:g}. Usa listar_anfitriones(cerca_de=[x, y])."}
+    q = min(dentro, key=lambda q: (math.hypot((q["x0"] + q["x1"]) / 2 - x, (q["y0"] + q["y1"]) / 2 - y) > 0.02, (q["x1"] - q["x0"]) * (q["y1"] - q["y0"])))
+    return {"nombre": q["nombre"], "host": {k: q[k] for k in ("nombre", "x0", "y0", "x1", "y1")}}
 
 
 def _diseno_tiempos() -> dict:
