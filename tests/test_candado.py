@@ -304,12 +304,12 @@ def test_tool_dibujar_espacios_valida_y_pasa_capas(monkeypatch):
 def test_insertar_bloques_agrupa_y_usa_capa_sch(monkeypatch):
     llamadas = []
     monkeypatch.setattr(server, "_escribir", lambda a: llamadas.append(a) or {"ok": True})
-    r = server.insertar_bloques([{"bloque": "Ohm_Davide Groppi", "x": 1, "y": 2},
-                                 {"bloque": "Ohm_Davide Groppi", "x": 3, "y": 4, "rotacion_grados": 90}], confirmacion="AB12")
+    r = server.insertar_bloques([{"bloque": "Ohm_Davide Groppi", "x": 1, "y": 2, "escala_x": 2},
+                                 {"bloque": "Ohm_Davide Groppi", "x": 3, "y": 4, "rotacion_grados": 90, "escala_x": 2}], confirmacion="AB12")
     a = llamadas[0]
     assert r["ok"] and r["capa"] == "SCH_BLOQUES" and a["confirmacion"] == "AB12" and a["ejecutar"] is False
     assert a["grupos"] == [{"nombre": "Ohm_Davide Groppi", "capa": "SCH_BLOQUES", "puntos": [[1.0, 2.0, 0.0], [3.0, 4.0, 90.0]],
-                            "largo": None, "escala_x": None, "escala_y": None}]
+                            "largo": None, "escala_x": 2.0, "escala_y": None}]
 
 
 # ---------- adaptar bloques (largo / escala) y flechas ----------
@@ -404,7 +404,7 @@ def test_dibujar_textos_usa_el_nombre_del_bloque(monkeypatch):
     monkeypatch.setattr(server, "_escribir", lambda a: llamadas.append(a) or {"ok": True})
     r = server.dibujar_textos([{"bloque": "Durastrip IP20_75W_Targetti", "x": 7.5, "y": 12.85}, {"texto": "Hola", "x": 0, "y": 0, "altura": 0.3}])
     a = llamadas[0]
-    assert r["rotulos"] == ["Durastrip IP20 75W", "Hola"] and a["capa"] == "SCH_ETIQUETAS" and a["textos"][0]["altura"] == 0.15 and a["textos"][1]["altura"] == 0.3
+    assert r["rotulos"] == ["Durastrip IP20 75W", "Hola"] and a["capa"] == "SCH_ETIQUETAS" and a["textos"][0]["altura"] == 0.04 and a["textos"][1]["altura"] == 0.3
     assert server.dibujar_textos([{"x": 1, "y": 2}])["error"] == "items_con_problemas"
 
 

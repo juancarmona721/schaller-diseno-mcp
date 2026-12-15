@@ -71,20 +71,60 @@ def sin_duplicados_logico(plan: list, existentes: list, tol: float = 0.30, u: fl
     anterior para retirarla: el reemplazo exige que la pieza anterior sea nuestra (marcada) y conocida por su handle.
     """
     por_id = {e["item_id"]: e for e in existentes if e.get("item_id")}
+    tol_punto = TOL_ADOPCION / (u or 1.0)
+
+    def _otra_pieza(c, previo):
+        """(previo, item_id): dos grupos distintos en el mismo anfitrion comparten identidad base (pos_1...). Busca en la cadena base, base~2, base~3... la pieza que de
+        verdad corresponde; si ninguna (otro grupo del mismo lote, o puntos exactos con otro producto en otro sitio), es una pieza NUEVA con la siguiente identidad libre."""
+        base, cadena, k = c["item_id"], [previo], 2
+        while f"{base}~{k}" in por_id:
+            cadena.append(por_id[f"{base}~{k}"])
+            k += 1
+
+        def cerca(e):
+            return math.hypot(e["x"] - c["x"], e["y"] - c["y"]) <= tol
+
+        def igual(e):
+            return e.get("bloque") == c["bloque"]
+        for regla in (lambda e: igual(e) and cerca(e), lambda e: igual(e) and not e.get("lote"), cerca):
+            hallado = next((e for e in cadena if regla(e)), None)
+            if hallado is not None:
+                return hallado, hallado.get("item_id")
+        del_dibujo = next((e for e in cadena if not e.get("lote")), None)
+        if del_dibujo is not None and (reemplazar or "|en_puntos|" not in str(base)):
+            return del_dibujo, del_dibujo.get("item_id")               # receta calculada que cambia de producto Y de sitio: es un cambio del diseno, no se apila encima
+        return None, f"{base}~{k}"
     sin_marca = [e for e in existentes if not e.get("item_id")]
     nuevas, ya, cambiadas = [], [], []
     for c in plan:
+        if c.get("por_punto"):                                          # pieza suelta en un punto: la identidad ES el punto (no un orden dentro de una receta)
+            aqui = [e for e in existentes if math.hypot(e["x"] - c["x"], e["y"] - c["y"]) <= tol_punto]
+            if any(e["bloque"] == c["bloque"] for e in aqui):
+                ya.append(c)
+                continue
+            otro = next((e for e in aqui if e.get("handle") and e.get("item_id")), None)
+            if otro is not None:
+                cambiadas.append({"item_id": c.get("item_id"), "slot": c.get("slot"), "bloque_existente": otro["bloque"], "bloque_nuevo": c["bloque"],
+                                  "distancia_m": 0.0, "item_id_previo": otro["item_id"], "handle": otro["handle"]})
+                (nuevas if reemplazar else ya).append(c)
+                continue
+            nuevas.append(c)
+            continue
         iid = c.get("item_id")
         previo = por_id.get(iid) if iid else None
         if previo is None and c.get("item_id_legado"):
             previo = por_id.get(c["item_id_legado"])                    # pieza colocada con la identidad anterior (producto_n)
         if previo is not None:
+            previo, iid = _otra_pieza(c, previo)
+            if previo is None:
+                nuevas.append({**c, "item_id": iid})
+                continue
             d = math.hypot(previo["x"] - c["x"], previo["y"] - c["y"])
             if d > tol or previo.get("bloque") != c["bloque"]:
                 cambiadas.append({"item_id": iid, "slot": c.get("slot"), "bloque_existente": previo.get("bloque"), "bloque_nuevo": c["bloque"],
                                   "distancia_m": round(d * u, 3), "item_id_previo": previo.get("item_id"), "handle": previo.get("handle")})
                 if reemplazar and previo.get("handle"):
-                    nuevas.append(c)                                   # se coloca la nueva y se retira la anterior (solo si es nuestra y tiene handle)
+                    nuevas.append({**c, "item_id": iid if "~" in str(iid) else c["item_id"]})      # se coloca la nueva y se retira la anterior (solo si es nuestra y tiene handle)
                     continue
             ya.append(c)
             continue

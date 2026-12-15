@@ -3,6 +3,23 @@
 Es texto puro: lo que un asistente que no conoce el proyecto necesita saber para usar bien las herramientas.
 """
 
+# Lo minimo que el asistente debe tener SIEMPRE a la vista. Viaja en tres sitios porque no todos los clientes muestran las instrucciones del servidor: al principio
+# de las instrucciones, en el resultado de estado_autocad (lo primero que se llama) y, resumido, en la descripcion de ubicar_varios.
+ESENCIAL = """\
+ESENCIAL (el disenador manda; lo que el diga anula estos criterios)
+1. ACTUA: si la orden alcanza, coloca con ubicar_varios(ejecutar=True) sin pedir ensayo ni aprobacion (se deshace). Ensayo solo si el disenador lo pide. Pregunta solo lo que
+   no puedas deducir del plano, todo en UN mensaje, y sigue con lo demas. Al final informa en breve: que pusiste, que supusiste, que omitiste.
+2. PRODUCTOS: busca por NOMBRE con buscar_bloque. No hay hoja de productos ni hace falta: no la pidas.
+3. EJE: varias piezas van sobre un mismo eje (horizontal o vertical), sin montarse entre si ni sobre muebles que no toquen.
+4. DISTANCIA a paredes y ventanas: 0,60 m en espacio pequeno, 1 m en grande, intermedia en mediano. En una fila: receta "linea" con margen (m). Di cual usaste.
+5. PAREJAS solo si las piden. Entre centros: pieza hasta 200 mm, 20-30 cm; 200-300 mm, 40-50 cm; mas de 300 mm, 60 cm.
+6. CORTINERO (cinta en ventanas o cortinas): receta "cortinero" con 'Durastrip IP20 45W' (zona humeda: 'Durastrip IP68 45W'), un item por ventana. Va a 12 cm y cubre todo el ancho.
+7. CAMA: downlights no encima del cabecero; a 1,20-1,50 m de su pared. Lamparas de nochero, centradas en el nochero.
+8. ZONAS: para "la sala", "la cocina" o "zona 7" usa escanear_zonas y consultar_zona. Si no trae contorno, dilo: lo que coloques ahi es aproximado.
+9. PUNTOS CALCULADOS POR TI: receta "en_puntos" SIN anfitrion. No uses insertar_bloques.
+10. El aviso de unidades (mm/metros) ya esta corregido por el MCP: no lo repitas ni preguntes por el.
+"""
+
 FLUJO = """\
 GUIA DE DISENO (MCP de iluminacion y audio para AutoCAD)
 
@@ -40,7 +57,8 @@ LO QUE EL USUARIO NOMBRA, LO ENCUENTRAS TU
   con que aparece en el plano.
 - PRODUCTOS: si el usuario nombra uno (Mira R, CCTE 78, Cathode, Umasi S, Louis XIV, Magia...) busca el bloque con buscar_bloque (instantanea) ANTES de decir que no existe. El
   catalogo de ubicacion es corto; la biblioteca tiene unos 200 bloques. Si hay variantes parecidas, elige la mas probable y dilo en una frase.
-- Para colocar productos usa ubicar_varios. insertar_bloques es solo para pruebas sueltas (queda en SCH_BLOQUES y quitar_colocaciones no lo cubre).
+- Para colocar productos usa ubicar_varios, tambien con coordenadas calculadas por ti: receta "en_puntos" con producto y puntos, sin anfitrion. insertar_bloques queda solo
+  para estirar o escalar un bloque a mano.
 - Si el producto no esta en el plano, traelo con importar_biblioteca(nombres=[solo los que vas a usar], ejecutar=True): tarda segundos. Sin nombres copia TODA la biblioteca
   y en un plano grande son minutos: no lo hagas.
 
@@ -80,9 +98,9 @@ CRITERIOS DE DISENO DEL EQUIPO (la orden del disenador siempre manda)
 - Lamparas decorativas de los nocheros: centradas en ellos.
 - Keypads: de 1 a 3 por zona para accionar la iluminacion de todos los espacios. No los coloques si no te lo piden (aun no se define donde van).
 - Luminarias y parlantes a 0,60 a 1 m de paredes y ventanas segun el tamano del espacio: espacio pequeno 0,60 m; espacio grande 1 m; mediano un valor intermedio. Di cual usaste.
-- Poca friccion: si la orden alcanza para actuar con estos criterios, NO preguntes: haz el ensayo (sin insertar), declara los valores que elegiste y pide un solo "inserta". Pregunta SOLO lo que falta
-  y no se puede deducir (producto sin criterio, lado dudoso, zona sin contorno), y todas esas dudas en UN solo mensaje. Si piden un producto por nombre o referencia, buscalo con buscar_bloque
-  (tamano incluido) y aplica el criterio de su categoria; no inventes productos ni reglas por referencia. Al terminar, di en una linea que revisar en pantalla.
+  Para una fila dentro de una zona o mueble: receta "linea" con producto, n, margen (m a cada extremo) y, si hace falta, eje ("horizontal" o "vertical").
+- Si la orden alcanza con estos criterios, NO preguntes: coloca, y al final declara los valores que elegiste. Si falta algo que no se puede deducir, junta las dudas en UN solo mensaje.
+  No inventes productos ni reglas. Si el resultado trae `choques`, corrigelos moviendo la pieza y dilo. Al terminar, di en una linea que revisar en pantalla.
 
 ANTES DE EMPEZAR
 - Debe haber un DIBUJO abierto y activo en AutoCAD (no la pestana Start) y la biblioteca bloques_schaller_corregido.dwg abierta. Si una
@@ -138,6 +156,6 @@ REGLAS QUE NO SE NEGOCIAN
 
 def instrucciones(regla_referencias: str) -> str:
     """Instrucciones completas del servidor: flujo + regla de referencias del equipo."""
-    return (FLUJO + "\nREGLA DE REFERENCIAS (equipo de diseno): " + regla_referencias +
+    return (ESENCIAL + "\n" + FLUJO + "\nREGLA DE REFERENCIAS (equipo de diseno): " + regla_referencias +
             " Cuando el usuario diga que el plano esta terminado, o pida cerrar/finalizar fichas, llama a pedir_referencias_finales y pide la "
             "cotizacion o las referencias; no escribas referencias en las fichas antes de eso.")

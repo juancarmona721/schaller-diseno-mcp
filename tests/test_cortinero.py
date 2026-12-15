@@ -17,7 +17,7 @@ def test_cortinero_se_adapta_al_ancho_de_cada_ventana():
         assert len(plan) == 1 and plan[0]["largo_m"] == pytest.approx(ancho, abs=1e-3)       # nada fijo: sale del ancho de la ventana
 
 
-def test_cortinero_a_20_cm_de_la_cara_del_lado_del_cuarto():
+def test_cortinero_a_12_cm_de_la_cara_del_lado_del_cuarto():
     cx = (VENT_H["x0"] + VENT_H["x1"]) / 2
     n, _ = mu.planear("cortinero", VENT_H, {"lado": "N", "producto": CINTA})
     s, _ = mu.planear("cortinero", VENT_H, {"lado": "S", "producto": CINTA})

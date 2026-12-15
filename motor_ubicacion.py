@@ -283,6 +283,11 @@ def receta_tira_borde(host: dict, op: dict) -> tuple[list, list]:
     return [colocacion(op.get("tira", "durastrip_ip68"), x, y, m["rot"], bool(op.get("etiquetar", True)), "tira sobre el borde")], []
 
 
+def nombre_corto(bloque: str) -> str:
+    """'Durastrip IP20_45W_Targetti' -> 'Durastrip IP20 45W' (sin la marca final)."""
+    return str(bloque).rsplit("_", 1)[0].replace("_", " ").strip()
+
+
 CORTINERO_SEPARACION_M = 0.12     # m entre la ventana y la cinta del cortinero (criterio del equipo: 12 cm si nadie indica otra)
 
 
@@ -318,7 +323,7 @@ def lado_interior(host: dict, zonas: list, u: float = 1.0) -> tuple[str, str]:
 
 def receta_cortinero(host: dict, op: dict) -> tuple[list, list]:
     """Cinta LED de cortinero sobre UNA ventana (el anfitrion es el bloque de la ventana). Se ADAPTA a cada ventana: largo = ancho de la ventana
-    (su lado largo), paralela a ella, del lado del cuarto y a `separacion` (0,20 m) de la cara de la ventana.
+    (su lado largo), paralela a ella, del lado del cuarto y a `separacion` (0,12 m) de la cara de la ventana.
     Opciones: producto (obligatorio: la cinta que corresponda, p. ej. 'Durastrip IP20 45W'; en zona humeda la IP68), lado (N/S/E/O = lado del cuarto;
     ubicar_varios lo deduce de las zonas si falta), separacion (m)."""
     r = rect(host)
@@ -338,14 +343,20 @@ def receta_cortinero(host: dict, op: dict) -> tuple[list, list]:
         x, y, rot = r["cx"], (r["y1"] + sep if lado == "N" else r["y0"] - sep), 0.0
     else:
         x, y, rot = (r["x1"] + sep if lado == "E" else r["x0"] - sep), r["cy"], math.pi / 2
-    c = colocacion(prod, x, y, rot, bool(op.get("etiquetar", False)), f"cortinero: {largo:.2f} m, a {sep * 100:g} cm de la ventana, lado {lado}")
+    c = colocacion(prod, x, y, rot, False, f"cortinero: {largo:.2f} m, a {sep * 100:g} cm de la ventana, lado {lado}")
     c["largo_m"] = round(largo, 3)                        # la sonda estira el bloque en su eje hasta este largo
     c["ancla"] = "bbox"                                   # y centra su dibujo en el punto (el estirado no desplaza la cinta)
+    if op.get("etiquetar", True):                         # nombre pequeno al lado de la cinta, hacia el cuarto (no entre la cinta y la ventana)
+        texto = nombre_corto(c["bloque"])
+        dx, dy = {"N": (0.0, 0.05), "S": (0.0, -0.05 - ALTURA_ROTULO), "E": (0.05, 0.0), "O": (-0.05 - len(texto) * ALTURA_ROTULO, 0.0)}[lado]
+        c["etiqueta"] = {"texto": texto, "x": round(x + dx, 3), "y": round(y + dy, 3), "altura": ALTURA_ROTULO, "capa": c["capa"], "color": 7}
     return [c], [f"Cortinero de {largo:.2f} m (el ancho de esta ventana), a {sep * 100:g} cm de la ventana, lado {lado}."]
 
 
 def receta_linea(host: dict, op: dict) -> tuple[list, list]:
-    """n productos repartidos a lo largo del eje largo del anfitrion (isla, mesada). Opciones: producto, n (2), offset (m, perpendicular)."""
+    """n productos sobre un mismo eje del anfitrion (isla, mesada, recinto). Opciones: producto, n (2), offset (m, perpendicular al eje),
+    eje ("horizontal" / "vertical"; por defecto el lado largo) y margen (m): con margen, la primera y la ultima quedan a esa distancia de los extremos y el
+    resto se reparte igual; sin margen, reparto uniforme."""
     r = rect(host)
     n = int(op.get("n", 2))
     if not 1 <= n <= 12:
@@ -355,15 +366,57 @@ def receta_linea(host: dict, op: dict) -> tuple[list, list]:
         raise ErrorUbicacion("receta 'linea' necesita producto.")
     off = float(op.get("offset", 0.0))
     horizontal = r["w"] >= r["h"]
+    eje = str(op.get("eje") or "").strip().lower()
+    if eje:
+        if eje[0] not in "hvxy":
+            raise ErrorUbicacion("eje debe ser 'horizontal' o 'vertical'.")
+        horizontal = eje[0] in "hx"
+    margen, avisos = op.get("margen"), []
+    if margen not in (None, ""):
+        margen, total = float(margen), (r["w"] if horizontal else r["h"])
+        if margen < 0 or 2 * margen > total + 1e-6:
+            raise ErrorUbicacion(f"Con margen {margen:g} m a cada extremo no cabe la fila: ese eje mide {total:.2f} m. Usa un margen menor.")
+        libre = total - 2 * margen
+        if n > 1 and libre / (n - 1) < SEPARACION_MINIMA:
+            raise ErrorUbicacion(f"{n} piezas no caben con margen {margen:g} m: quedarian a {libre / (n - 1):.2f} m entre centros.")
+        fracciones = [0.5] if n == 1 else [(margen + i * libre / (n - 1)) / total for i in range(n)]
+        avisos.append(f"{n} pieza(s) sobre un mismo eje, a {margen:g} m de cada extremo" + (f" y {libre / (n - 1):.2f} m entre centros." if n > 1 else "."))
+    else:
+        fracciones = [(i + 1) / (n + 1) for i in range(n)]
     plan = []
-    for i in range(n):
-        f = (i + 1) / (n + 1)
+    for i, f in enumerate(fracciones):
         if horizontal:
             x, y = r["x0"] + f * r["w"], r["cy"] + off
         else:
             x, y = r["cx"] + off, r["y0"] + f * r["h"]
-        plan.append(colocacion(prod, x, y, 0.0, bool(op.get("etiquetar", True)), f"{i + 1}/{n} a lo largo del eje largo"))
-    return plan, []
+        plan.append(colocacion(prod, x, y, 0.0, bool(op.get("etiquetar", True)), f"{i + 1}/{n} sobre el eje"))
+    return plan, avisos
+
+
+def choques(piezas: list, medidas_de, u: float = 1.0, holgura: float = 0.02) -> list[dict]:
+    """Pares de piezas que se MONTAN una sobre otra. `piezas` en unidades del dibujo; medidas_de(bloque) -> (largo, ancho) en m o None (sin medida no se opina).
+    Compara cajas alineadas a los ejes del plano; en un giro no ortogonal usa el lado menor (prefiere callar a dar una falsa alarma)."""
+    cajas = []
+    for c in piezas:
+        med = medidas_de(c["bloque"])
+        if not med:
+            continue
+        a, b = float(c.get("largo_m") or med[0]), float(med[1])
+        rot = c.get("rot")
+        if rot is None or not es_ortogonal(rot):
+            a = b = min(a, b)
+        elif round(float(rot) / (math.pi / 2)) % 2:
+            a, b = b, a
+        cajas.append((c, c["x"] * u, c["y"] * u, a / 2, b / 2))
+    salida = []
+    for i, (c1, x1, y1, a1, b1) in enumerate(cajas):
+        for c2, x2, y2, a2, b2 in cajas[i + 1:]:
+            if c1.get("previa") and c2.get("previa"):
+                continue
+            if a1 + a2 - abs(x1 - x2) > holgura and b1 + b2 - abs(y1 - y2) > holgura:
+                salida.append({"piezas": [c1["bloque"], c2["bloque"]], "puntos": [[c1["x"], c1["y"]], [c2["x"], c2["y"]]],
+                               "distancia_m": round(math.hypot(x1 - x2, y1 - y2), 2)})
+    return salida
 
 
 def receta_cuadricula(host: dict, op: dict) -> tuple[list, list]:
@@ -466,13 +519,13 @@ def receta_en_puntos(host: dict, op: dict) -> tuple[list, list]:
 OPCIONES_DEL_PERFIL = {"cabecera", "cabecera_local", "ancho_cama", "filas", "margen_lateral", "margen_pies", "u_pies", "puntos"}
 
 RECETAS = {
-    "en_puntos": (receta_en_puntos, "Producto en puntos exactos [[x,y],...] (confirmados en el perfil o dados a mano); opcional apuntar_a o rotacion_grados."),
+    "en_puntos": (receta_en_puntos, "Producto en puntos exactos [[x,y],...] (calculados por ti, confirmados en el perfil o dados a mano). No necesita anfitrion; opcional apuntar_a o rotacion_grados."),
     "pared_frente": (receta_pared_frente, "Parlantes de pared en el primer muro que mira el anfitrion (rayo), orientados hacia el. Requiere muros."),
     "cama": (receta_cama, "Tira Durastrip en la cabecera + 6 CCTEvo (2 filas laterales + 2 a los pies). Requiere cabecera N/S/E/O."),
     "centro": (receta_centro, "1 producto centrado en el anfitrion (suspension sobre mesa, parlante de bano/estar). Requiere producto."),
     "mesa_4x": (receta_mesa_4x, "4 productos 2x2 sobre una mesa (por defecto parlantes Ci160CRDS)."),
     "tira_borde": (receta_tira_borde, "Durastrip centrada en un borde (N/S/E/O) del anfitrion."),
-    "linea": (receta_linea, "n productos a lo largo del eje largo del anfitrion. Requiere producto."),
+    "linea": (receta_linea, "n productos sobre un mismo eje del anfitrion o recinto. Requiere producto. Opcional: n, margen (m a cada extremo/pared), eje horizontal|vertical, offset."),
     "cortinero": (receta_cortinero, "Cinta de cortinero sobre una ventana (anfitrion = el bloque de la ventana): largo = ancho de esa ventana, a 12 cm, del lado del cuarto. Requiere producto."),
     "cuadricula": (receta_cuadricula, "Rejilla centrada en el anfitrion (ej. un recinto). Requiere producto y filas+columnas (separacion_x/separacion_y en m opcionales: si faltan, reparto uniforme) O separacion_x+separacion_y (+ margen en m): coloca las que caben segun las medidas."),
 }

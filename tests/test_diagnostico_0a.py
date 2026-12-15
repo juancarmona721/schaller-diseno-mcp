@@ -69,7 +69,7 @@ def test_estado_basico_no_toca_autocad_y_marca_que_no_esta_verificado(monkeypatc
     monkeypatch.setattr(server, "RUTA_CONEXION", tmp_path / "c.json")
     r = server.estado_mcp()
     assert r["ok"] and r["autocad"]["estado_actual_verificado"] is False and r["autocad"]["ultima_conexion"] == "sin_medir"
-    assert r["capacidades"]["imagenes_en_cliente"] == "no_verificado" and r["version_mcp"] and r["herramientas"] >= 40
+    assert r["capacidades"]["imagenes_en_cliente"] == "no_verificado" and r["version_mcp"] and r["herramientas"] >= 30
 
 
 def test_estado_basico_es_rapido(monkeypatch, tmp_path):

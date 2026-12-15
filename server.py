@@ -124,11 +124,13 @@ def estado_mcp(verificar: bool = False) -> dict:
 
 @mcp.tool()
 def estado_autocad() -> dict:
-    """Estado de AutoCAD (solo lectura): version, dibujo abierto, unidades y si es la version completa con COM.
+    """LLAMALA PRIMERO en cada conversacion de diseno. Estado de AutoCAD (solo lectura): version, dibujo abierto, unidades y si es la version completa con COM.
 
+    Trae `criterios_de_diseno`: son las reglas del equipo, aplicalas en todo lo que coloques sin que el usuario tenga que recordartelas.
     Si AutoCAD no responde en el tiempo limite de config.toml, devuelve un error claro.
     """
-    return acad.estado(timeout_s=float(CFG.get("autocad", {}).get("timeout_s", 10)))
+    r = acad.estado(timeout_s=float(CFG.get("autocad", {}).get("timeout_s", 10)))
+    return {**r, "criterios_de_diseno": guia_diseno.ESENCIAL} if isinstance(r, dict) else r
 
 
 @mcp.tool()
@@ -358,8 +360,9 @@ def insertar_productos(items: list[dict], ejecutar: bool = False, confirmacion: 
 def insertar_bloques(items: list[dict], ejecutar: bool = False, confirmacion: str | int | None = None) -> dict:
     """MODIFICA EL DIBUJO (solo agrega): inserta bloques de la BIBLIOTECA por su nombre (no usa la hoja de Excel).
 
-    PARA DISENAR (colocar luminarias/audio en una zona o mueble) NO uses esta: usa ubicar_varios (recetas, centrado en el anfitrion, queda en el diario y se puede
-    quitar con quitar_colocaciones). Esta inserta puntos sueltos en SCH_BLOQUES y quitar_colocaciones no la cubre.
+    PARA DISENAR (colocar luminarias/audio) NO uses esta: usa ubicar_varios, tambien con coordenadas calculadas por ti (receta "en_puntos", sin anfitrion).
+    Los items SIN largo ni escala de bloques de la biblioteca se colocan por ese mismo camino (escala medida, capas SCH_ILUMINACION / SCH_AUDIO, se quitan con
+    quitar_colocaciones). Solo los que piden largo o escala a mano van a SCH_BLOQUES, que quitar_colocaciones no cubre.
 
     items: [{"bloque": "<nombre exacto, ej. 'Mira R_Davide Groppi'>", "x": n, "y": n, "rotacion_grados": 0 (opcional),
     "largo": n (opcional), "escala_x": n, "escala_y": n (opcionales)}]. x, y es el punto base del bloque (en la mayoria, su centro).
@@ -397,6 +400,15 @@ def insertar_bloques(items: list[dict], ejecutar: bool = False, confirmacion: st
     if problemas:
         return {"ok": False, "error": "items_con_problemas", "detalle": "No se inserto nada: corrige estos items.",
                 "problemas": problemas}
+    if all(lg is None and ex is None and ey is None for _, lg, ex, ey in grupos):       # sin escala a mano: insertar a escala 1 un bloque en mm lo deja 1000 veces grande
+        conocidos = {n.casefold() for n in (_nombres_indice() or [])}
+        if all(n.casefold() in conocidos for n, *_ in grupos):
+            lotes = {}
+            for (n, *_), pts in grupos.items():
+                for x, y, rot in pts:
+                    lotes.setdefault((n, rot), []).append([x, y])
+            return ubicar_varios([{"receta": "en_puntos", "opciones": {"producto": n, "puntos": pts, "rotacion_grados": rot}} for (n, rot), pts in lotes.items()],
+                                 ejecutar=ejecutar, confirmacion=confirmacion)
     r = _escribir({"op": "insertar_varios", "ejecutar": bool(ejecutar), "confirmacion": confirmacion,
                    "grupos": [{"nombre": n, "capa": capa, "puntos": pts, "largo": lg, "escala_x": ex, "escala_y": ey}
                               for (n, lg, ex, ey), pts in grupos.items()]})
@@ -1070,7 +1082,10 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
 
     items = [{"receta": ..., "anfitrion": "<bloque>", "opciones": {...}?, "cerca_de": [x, y]?}, ...]; el anfitrion puede ser un BLOQUE o un RECINTO del
     escaneo: "recinto 3" (el numero `n` de escanear_zonas, el mismo que dibuja dibujar_recintos_revision). Receta "cuadricula" (filas x columnas,
-    centrada, reparto uniforme o separacion_x/separacion_y en m) sirve para cualquier recinto. Mismas recetas y opciones que
+    centrada, reparto uniforme o separacion_x/separacion_y en m) sirve para cualquier recinto. Una FILA sobre un mismo eje: "linea" con n y margen (m a las paredes:
+    0.60 espacio pequeno, 1 grande). CINTA EN VENTANAS O CORTINAS: "cortinero" con producto 'Durastrip IP20 45W' y la ventana como anfitrion. PUNTOS CALCULADOS POR TI:
+    {"receta": "en_puntos", "opciones": {"producto": ..., "puntos": [[x, y], ...]}} SIN anfitrion. Si el resultado trae `choques`, hay piezas montadas: muevelas.
+    Mismas recetas y opciones que
     ubicar_en_anfitrion. Es ~10 veces mas rapido que llamar a ubicar_en_anfitrion una por una (cada una releia el plano entero) y no deja
     que se pisen las llamadas en paralelo. Un item que no se puede resolver (anfitrion inexistente, receta imposible, sin muros) se OMITE y
     se reporta; no frena a los demas. No duplica lo ya colocado ni lo colocado por otro item del mismo lote. Aplica solos los atributos
@@ -1120,6 +1135,13 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
                                        bool(((it.get("opciones") or {}) if isinstance(it, dict) else {}).get("caja_completa")))
             if h2 is not None:
                 hosts_ctx[k] = h2
+    for k, it in enumerate(items[:len(hosts_ctx)]):           # puntos exactos sin anfitrion: la caja de los propios puntos hace de anfitrion
+        if isinstance(it, dict) and it.get("receta") == "en_puntos" and not str(it.get("anfitrion") or "").strip():
+            try:
+                xs, ys = zip(*[(float(p[0]), float(p[1])) for p in it["opciones"]["puntos"]])
+                hosts_ctx[k] = {"nombre": "puntos", "host": {"nombre": "puntos", "x0": min(xs), "y0": min(ys), "x1": max(xs), "y1": max(ys)}, "suelto": True}
+            except (KeyError, TypeError, ValueError, IndexError):
+                hosts_ctx[k] = {"nombre": "puntos", "error": "puntos_invalidos", "detalle": "en_puntos necesita opciones.puntos = [[x, y], ...] con numeros."}
     todas, detalle, reemplazos = [], [], []
     zonas_cortinero, ventanas_vistas = None, {}
     for it, h in zip(items, hosts_ctx):
@@ -1163,10 +1185,14 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
                 avisos = list(avisos or []) + [f"{len(fuera)} de {len(plan)} piezas caen FUERA del contorno real del recinto: {fuera[:6]}. "
                                                "Reduce la rejilla o cambia las separaciones antes de ejecutar."]
         plan = operaciones.asignar_ids(plan, it.get("diseno_id") or DISENO_ID_PREDETERMINADO, host.get("handle") or host["nombre"], it["receta"])
+        if h.get("suelto"):                                # la identidad de una pieza suelta es su punto: otra tanda en otro sitio no es "la misma pieza movida"
+            plan = [{**c, "por_punto": True, "slot": f"pt_{c['x'] * u:.2f}_{c['y'] * u:.2f}", "item_id_legado": None,
+                     "item_id": operaciones.logical_item_id(it.get("diseno_id") or DISENO_ID_PREDETERMINADO, "puntos", "en_puntos",
+                                                            f"{c['producto']}_{c['x'] * u:.2f}_{c['y'] * u:.2f}")} for c in plan]
         nuevas, omitidas, cambiadas = operaciones.sin_duplicados_logico(plan, existentes, tol=motor_ubicacion.TOL_DUPLICADO / u, u=u, reemplazar=bool(reemplazar))
         if reemplazar:
             reemplazos += [{"item_id_previo": c["item_id_previo"], "handle": c["handle"]} for c in cambiadas if c.get("handle")]
-        existentes += [{"bloque": c["bloque"], "x": c["x"], "y": c["y"], "item_id": c["item_id"]} for c in nuevas]      # tambien contra lo del propio lote
+        existentes += [{"bloque": c["bloque"], "x": c["x"], "y": c["y"], "item_id": c["item_id"], "lote": True} for c in nuevas]      # tambien contra lo del propio lote
         todas += nuevas
         detalle.append({**r, "estado": "ok", "a_colocar": len(nuevas), "ya_colocadas": len(omitidas), "avisos": avisos or None,
                         **({"anfitrion_usado": h["usado"]} if h.get("usado") else {}),
@@ -1179,6 +1205,11 @@ def ubicar_varios(items: list[dict], ejecutar: bool = False, confirmacion: str |
     resumen = {"ok": True, "items": detalle, "a_colocar": len(todas), "por_producto": por_producto,
                "con_rotulo": sum(1 for c in todas if c.get("etiqueta")), "omitidos": [{"anfitrion": d["anfitrion"], "receta": d["receta"],
                                                                                         "motivo": d["detalle"]} for d in omitidos]}
+    retirados = {x.get("handle") for x in reemplazos}
+    montadas = motor_ubicacion.choques(todas + [{**e, "previa": True} for e in existentes_dibujo if e.get("bloque") and e.get("handle") not in retirados], _medidas_de_bloque(), u)
+    if montadas:
+        resumen["choques"] = montadas[:10]
+        resumen["aviso_choques"] = f"{len(montadas)} par(es) de piezas se montan una sobre otra. Muevelas y dilo al usuario."
     pista_cambio = ({"siguiente_paso": "Hay posiciones que YA tienen otro producto (ver `cambiadas`). Para cambiarlas repite este mismo ubicar_varios con "
                                        "reemplazar=True: retira solo esa pieza (si es del MCP) y coloca la nueva. NO borres todo con quitar_colocaciones."}
                     if not reemplazar and any(d.get("cambiadas") for d in detalle) else {})
@@ -1318,7 +1349,7 @@ def ubicar_en_anfitrion(receta: str, anfitrion: str | None = None, usar_seleccio
     margen_lateral, filas), pared_frente (parlantes Ci200QS en el primer muro frente al mueble, mirando a el), centro
     (producto, du, dv), mesa_4x, tira_borde (borde), linea (producto, n, offset), cortinero (producto = la cinta; anfitrion = el bloque de la ventana;
     la cinta cubre el ancho de esa ventana, a 12 cm, del lado del cuarto: lo deduce de las zonas o se da opciones.lado).
-    Siempre revisa el ensayo (posiciones, avisos, omitidas) antes de ejecutar=True. En planos grandes exige `confirmacion`
+    Decide y ejecuta con ejecutar=True (se deshace); el ensayo es solo si el usuario lo pide. En planos grandes exige `confirmacion`
     (CANDADO: el codigo que aparece en la linea de comandos de AutoCAD; pidelo a la persona, nunca lo inventes).
     Si no hay muros dibujados cerca, el motor NO adivina la cabecera ni la pared: pide indicarlas.
     """
@@ -1370,13 +1401,13 @@ def ubicar_en_anfitrion(receta: str, anfitrion: str | None = None, usar_seleccio
 
 
 @mcp.tool()
-def dibujar_textos(textos: list[dict], altura: float = 0.15, ejecutar: bool = False,
+def dibujar_textos(textos: list[dict], altura: float = 0.04, ejecutar: bool = False,
                    confirmacion: str | int | None = None) -> dict:
     """MODIFICA EL DIBUJO (solo agrega): escribe rotulos de texto (por ejemplo el nombre de cada producto al lado de su bloque).
 
     textos: [{"bloque": "<nombre de bloque>" o "texto": "<texto libre>", "x": n, "y": n, "rotacion_grados": 0 (opcional),
     "altura": n (opcional)}]. Con `bloque` el rotulo es su nombre sin la marca final ('Durastrip IP20 75W'). El texto queda CENTRADO
-    en (x, y). `altura` por defecto, en unidades del dibujo (0.15 = 15 cm si el dibujo esta en metros). Capa [escritura].capa_etiquetas
+    en (x, y). `altura` por defecto, en unidades del dibujo (0.04 = 4 cm si el dibujo esta en metros: discreto). Capa [escritura].capa_etiquetas
     (SCH_ETIQUETAS). Por defecto es un ENSAYO; con ejecutar=True escribe. En planos grandes exige `confirmacion` (CANDADO).
     """
     if (off := _escritura_off()):
@@ -1496,6 +1527,18 @@ def importar_biblioteca(destino_contiene: str | None = None, origen_contiene: st
             "fallos": {n: v for n, v in r["simbolos"].items() if v.get("estado") == "fallo"}, "avisos": r["avisos"], **aviso}
 
 
+def _medidas_de_bloque():
+    """Funcion bloque -> (largo, ancho) en m segun el indice, o None. Toma la menor medida disponible: la colocada puede incluir rotulos."""
+    idx = indice_biblioteca.cargar(RUTA_INDICE) or {}
+    u = idx.get("unidad_m")
+    tabla = {}
+    for b in idx.get("bloques", []):
+        dims = [d for d in (b.get("tam_definicion"), b.get("tam_colocado")) if d and len(d) >= 2]
+        if u and dims:
+            tabla[b["nombre"].casefold()] = (min(d[0] for d in dims) * u, min(d[1] for d in dims) * u)
+    return lambda nombre: tabla.get(str(nombre).casefold())
+
+
 def _nombres_indice() -> list[str] | None:
     """Nombres de bloque del indice (para reconocer la biblioteca por su contenido aunque el archivo se llame distinto)."""
     n = indice_biblioteca.nombres(indice_biblioteca.cargar(RUTA_INDICE))
@@ -1583,7 +1626,8 @@ def _resolver_productos_del_indice(items: list) -> tuple[list, dict, list]:
             c = motor_ubicacion.registrar_producto(re.sub(r"[^a-z0-9]+", "_", b["nombre"].casefold()).strip("_"), b["nombre"], capa, tam)
             hallados[v] = {"clave": c, "bloque": b["nombre"]}
             ops[campo] = c
-            if len(r) > 1 and not r[1]["parcial"]:
+            exacto = indice_biblioteca.tokens(v) in (indice_biblioteca.tokens(b["nombre"]), indice_biblioteca.tokens(b["nombre"].rsplit("_", 1)[0]))
+            if len(r) > 1 and not r[1]["parcial"] and not exacto:
                 otros = ", ".join(x["nombre"] for x in r[1:] if not x["parcial"])
                 avisos.append(f"'{v}' casa con varios bloques; use '{b['nombre']}' (tambien: {otros}).")
     return items, {k: v["bloque"] for k, v in hallados.items()}, avisos
@@ -1949,6 +1993,22 @@ def _activar_registro_de_uso() -> None:
 
 
 _activar_registro_de_uso()
+
+
+# Herramientas que SOLO funcionan con la hoja de productos (Excel). Sin hoja configurada fallan siempre y desvian al asistente, que acaba pidiendo la hoja: no se ofrecen.
+# Para recuperarlas basta poner [productos].ruta_hoja en config.toml y reiniciar.
+HERRAMIENTAS_DE_LA_HOJA = ("listar_productos", "ver_producto", "buscar_producto", "validar_hoja", "crear_bloque_producto", "insertar_producto", "insertar_productos",
+                           "ubicar_producto", "exportar_simbolos", "generar_tarjetas", "crear_tarjetas_cad", "ver_ficha", "generar_fichas")
+
+
+def _ocultar_herramientas_sin_hoja(servidor, cfg: dict) -> list[str]:
+    if (cfg.get("productos") or {}).get("ruta_hoja"):
+        return []
+    tabla = servidor._tool_manager._tools
+    return [n for n in HERRAMIENTAS_DE_LA_HOJA if tabla.pop(n, None) is not None]
+
+
+_ocultar_herramientas_sin_hoja(mcp, CFG)
 
 
 def main():
