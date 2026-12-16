@@ -116,7 +116,7 @@ def test_la_skill_es_valida_nombra_cosas_que_existen_y_no_copia_los_criterios(tm
     cab = t.split("---")[1]
     assert "name: diseno-schaller" in cab and len(re.search(r"description: (.+)", cab).group(1)) <= 1024
     herramientas = set(server.mcp._tool_manager._tools)
-    conocidas = herramientas | set(mu.RECETAS) | {"medido", "choques", "margen", "criterios_de_diseno", "cerca_de", "operacion_id", "reemplazar=True", "ejecutar=True", "cerca_de_muros"}
+    conocidas = herramientas | set(mu.RECETAS) | {"medido", "choques", "margen", "criterios_de_diseno", "cerca_de", "operacion_id", "reemplazar=True", "ejecutar=True", "cerca_de_muros", "como_trabajar", "version_nueva"}
     assert {x for x in re.findall(r"`([^`]+)`", t)} <= conocidas
     assert "Nicole" not in t and "200 mm" not in t                               # los criterios viven en un solo sitio (el MCP): asi no se desactualizan
     z = construir_skill.construir(tmp_path / "s.zip")

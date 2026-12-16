@@ -27,3 +27,10 @@ def _perfiles_compartidos_aislados(monkeypatch, tmp_path):
     """Las pruebas no leen los perfiles compartidos reales del repositorio (se prueban aparte, con carpetas propias)."""
     import zonas_motor
     monkeypatch.setattr(zonas_motor, "CARPETA_COMPARTIDOS", tmp_path / "sin_compartidos")
+
+
+@pytest.fixture(autouse=True)
+def _sin_consultar_github(monkeypatch):
+    """Ninguna prueba sale a internet a preguntar si hay version nueva."""
+    import server
+    monkeypatch.setattr(server, "_AVISO_VERSION", {"v": None})

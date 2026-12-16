@@ -11,6 +11,7 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 import acad
+import actualizar
 import fichas
 import metricas
 import salud
@@ -122,6 +123,27 @@ def estado_mcp(verificar: bool = False) -> dict:
     return salud.estado_basico(AQUI, RUTA_CONEXION, CARPETA_PERFILES, n, metricas.ACTIVA, verificado)
 
 
+_AVISO_VERSION: dict = {}
+
+
+def _version_nueva() -> str | None:
+    """La version publicada si es distinta de la instalada. Se consulta una sola vez por sesion y sin bloquear: sin internet no dice nada."""
+    if "v" not in _AVISO_VERSION:
+        v = None
+        if actualizar.version_local(AQUI):
+            r = actualizar.estado(AQUI, timeout_s=2.0)
+            v = r["publicada"] if r.get("ok") and not r.get("al_dia") else None
+        _AVISO_VERSION["v"] = v
+    return _AVISO_VERSION["v"]
+
+
+@mcp.tool()
+def actualizar_mcp(ejecutar: bool = False) -> dict:
+    """Actualiza este MCP a la ultima version publicada por el equipo. Con ejecutar=False solo dice si hay una nueva. Usa ejecutar=True SOLO cuando el usuario pida actualizar.
+    No toca planos, perfiles ni ajustes del PC. La version nueva se usa al cerrar Claude Desktop del todo y abrirlo de nuevo: dilo al terminar."""
+    return actualizar.actualizar(AQUI) if ejecutar else actualizar.estado(AQUI)
+
+
 @mcp.tool()
 def estado_autocad() -> dict:
     """LLAMALA PRIMERO en cada conversacion de diseno. Estado de AutoCAD (solo lectura): version, dibujo abierto, unidades y si es la version completa con COM.
@@ -130,7 +152,8 @@ def estado_autocad() -> dict:
     Si AutoCAD no responde en el tiempo limite de config.toml, devuelve un error claro.
     """
     r = acad.estado(timeout_s=float(CFG.get("autocad", {}).get("timeout_s", 10)))
-    return {**r, "criterios_de_diseno": guia_diseno.ESENCIAL} if isinstance(r, dict) else r
+    return {**r, "criterios_de_diseno": guia_diseno.ESENCIAL, "como_trabajar": guia_diseno.TRABAJO,
+            **({"version_nueva": f"Hay una version nueva ({nueva}). Dilo una vez: para instalarla basta decir 'actualiza el MCP'."} if (nueva := _version_nueva()) else {})} if isinstance(r, dict) else r
 
 
 @mcp.tool()

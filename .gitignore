@@ -39,3 +39,4 @@ logs/
 operaciones/
 estado_conexion.json
 ajustes.json
+version_instalada.txt

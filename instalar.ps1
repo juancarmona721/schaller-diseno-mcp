@@ -113,6 +113,11 @@ if (Test-Path $avanzado) {
     }
 }
 
+# Sin git, anota que version se bajo: asi el MCP puede avisar cuando haya una nueva y actualizarse solo.
+if (-not $Origen -and -not (Test-Path (Join-Path $InstallDir ".git"))) {
+    try { & $VenvPython (Join-Path $InstallDir "actualizar.py") --marcar } catch {}
+}
+
 # 4. Verificar que el servidor arranca ----------------------------------------------
 if ($env:SCHALLER_SIN_VERIFICAR -ne "1") {
     Paso "Verificando el servidor..."
