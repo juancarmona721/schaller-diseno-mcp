@@ -20,8 +20,9 @@ Si el dibujo activo es la biblioteca de bloques, pide que dejen activa la pesta�
 3. **Encuentra el lugar:**
    - Una zona: `escanear_zonas` o `consultar_zona`.
    - Un mueble: `listar_anfitriones`. Con `cerca_de` trae también los muebles dibujados con líneas, como una isla de cocina.
+   - "Aquí", "donde le di clic" o "esto que seleccioné": `leer_seleccion`. No pidas coordenadas.
 4. **Coloca todo en una sola llamada** a `ubicar_varios` con `ejecutar=True`.
-5. **Comprueba** con la respuesta: `medido` dice cuánto mide cada pieza en el plano y `choques` dice si alguna quedó montada. Corrige lo que esté mal antes de responder.
+5. **Comprueba** con la respuesta: `medido` dice cuánto mide cada pieza en el plano, `choques` si alguna quedó montada y `cerca_de_muros` cuáles quedaron pegadas a un muro. Corrige lo que esté mal antes de responder, salvo que así lo hayan pedido.
 
 ## Qué receta usar
 
@@ -29,6 +30,7 @@ Si el dibujo activo es la biblioteca de bloques, pide que dejen activa la pesta�
 |---|---|
 | Cinta en ventanas o cortinas | `cortinero`, una por ventana |
 | Cinta en toda una pared | `tira_pared` |
+| Luces alrededor de una cama | `cama` |
 | Rodear una isla o una mesa | `contorno` |
 | Una fila en un espacio | `linea`, con `margen` |
 | Una pareja | `cuadricula` de 1 × 2, con la separación de los criterios |
@@ -62,3 +64,23 @@ Español sencillo y corto, sin nombres de herramientas ni coordenadas. Di qué c
 > Puse la cinta en 8 ventanas, a 12 cm y cubriendo todo el ancho. Supuse que ninguna da a un baño. Revisa la de la cocina, que queda cerca de la campana.
 
 No afirmes que algo quedó bien si la respuesta no lo confirma.
+
+## Notas para mejorar
+
+El equipo mejora la herramienta con lo que falla en el uso diario. Deja una nota al final de tu respuesta cuando pase alguna de estas cosas:
+
+- el diseñador te corrige o dice que algo quedó mal;
+- no pudiste hacer algo que pidieron;
+- tuviste que intentarlo varias veces o calcular posiciones a mano porque ninguna receta servía.
+
+Usa este formato, una nota por problema:
+
+> **Nota para mejorar** (cópiala y envíasela a quien mantiene la herramienta)
+> - Pidieron: …
+> - Pasó: …
+> - Debió pasar: …
+> - Versión: la que diga `estado_mcp`
+
+No pongas nombres de clientes, de proyectos ni de archivos. Si todo salió bien, no dejes nota.
+
+Si piden "las notas", reúne en un solo bloque las de esta conversación.
