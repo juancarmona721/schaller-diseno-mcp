@@ -170,7 +170,7 @@ def _escritura_off() -> dict | None:
 
 @mcp.tool()
 def insertar_bloques(items: list[dict], ejecutar: bool = False, confirmacion: str | int | None = None) -> dict:
-    """MODIFICA EL DIBUJO (solo agrega): inserta bloques de la BIBLIOTECA por su nombre (no usa la hoja de Excel).
+    """MODIFICA EL DIBUJO (solo agrega): inserta bloques de la BIBLIOTECA por su nombre.
 
     PARA DISENAR (colocar luminarias/audio) NO uses esta: usa ubicar_varios, tambien con coordenadas calculadas por ti (receta "en_puntos", sin anfitrion).
     Los items SIN largo ni escala de bloques de la biblioteca se colocan por ese mismo camino (escala medida, capas SCH_ILUMINACION / SCH_AUDIO, se quitan con

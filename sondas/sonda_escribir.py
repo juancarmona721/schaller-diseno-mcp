@@ -1,9 +1,9 @@
-"""Sonda de ESCRITURA acotada: solo AGREGA (definiciones de bloque, capas, inserciones). Proceso aparte.
+"""Sonda de ESCRITURA acotada: solo AGREGA (capas, inserciones, textos y lineas). Proceso aparte.
 
 Nunca borra, mueve ni cambia objetos existentes; no usa AutoLISP; no guarda ni cierra el dibujo.
 Argumento (JSON en argv[1]):
-  {"op": "crear_bloque", "nombres": [...], "tamano": n, "ejecutar": bool, "max_objetos": n}
-  {"op": "insertar", "nombre": s, "capa": s, "puntos": [[x, y], ...], "rotacion_grados": n, "ejecutar": bool, "max_objetos": n}
+  {"op": "insertar_varios", "grupos": [{"nombre": s, "capa": s, "puntos": [[x, y, rotacion_grados], ...]}], "ejecutar": bool, "max_objetos": n}
+  y ademas "textos", "lineas", "espacios", "contornos" y "quitar_capa_revision".
 Con "ejecutar": false solo revisa y dice que haria (no modifica nada).
 """
 import json
@@ -136,39 +136,13 @@ def ejecutar_op(doc, args, mk=mk_variant, mkd=None):
         return bloqueo
     base = {"ok": True, "ejecutado": ejecutar, "objetos_en_modelo": total,
             "dibujo_grande": total > int(args.get("max_objetos", 300))}
-    if op == "crear_bloque":
-        tam = float(args["tamano"])
-        resultados = {}
-        for nombre in args["nombres"]:
-            if existe(doc.Blocks, nombre):
-                resultados[nombre] = "ya_existia (no se toca)"
-            elif not ejecutar:
-                resultados[nombre] = "se_crearia"
-            else:
-                blk = doc.Blocks.Add(mk(0, 0, 0), nombre)
-                blk.AddCircle(mk(0, 0, 0), tam / 2)
-                blk.AddText(nombre, mk(-tam * 0.4, -tam / 8, 0), tam / 4)
-                resultados[nombre] = "creado"
-        return {**base, "bloques": resultados, "forma": f"circulo de diametro {tam:g} con el nombre del bloque (simbolo PROVISIONAL)"}
-    if op == "insertar":
-        nombre, capa = args["nombre"], args["capa"]
-        if not existe(doc.Blocks, nombre):
-            return {"ok": False, "error": "bloque_no_existe",
-                    "detalle": f"El bloque '{nombre}' no existe en este dibujo. Crealo primero con crear_bloque_producto."}
-        rot = float(args.get("rotacion_grados", 0))
-        g = {"nombre": nombre, "capa": capa, "puntos": [[x, y, rot] for x, y in args["puntos"]]}
-        res = _insertar_grupo(doc, g, ejecutar, mk)
-        out = {**base, "bloque": nombre, "capa": capa, "capa_existia": res["capa_existia"], "cantidad": res["cantidad"]}
-        if not ejecutar:
-            return {**out, "se_insertarian_en": [(float(x), float(y)) for x, y in args["puntos"]]}
-        return {**out, "insertados": [(float(x), float(y)) for x, y in args["puntos"]], "handles": res["handles"]}
     if op == "insertar_varios":
         grupos = args["grupos"]
         faltan = sorted({g["nombre"] for g in grupos if not existe(doc.Blocks, g["nombre"])})
         if faltan:  # todo o nada: no se escribe nada si falta alguno
             return {"ok": False, "error": "bloque_no_existe", "faltan": faltan,
                     "detalle": "Estos bloques no existen en el dibujo (no se inserto nada): " + ", ".join(faltan)
-                               + ". Crealos primero con crear_bloque_producto."}
+                               + ". Traelos con importar_biblioteca."}
         errores = [escala_del_grupo(doc, g)[2] for g in grupos]
         if any(errores):  # tambien todo o nada: no se escribe nada si no se puede adaptar algun bloque
             return {"ok": False, "error": "no_se_pudo_adaptar_bloque", "detalle": "No se inserto nada. " + " ".join(e for e in errores if e)}

@@ -9,7 +9,7 @@ ESENCIAL = """\
 ESENCIAL (el disenador manda; lo que el diga anula estos criterios)
 1. ACTUA: si la orden alcanza, coloca con ubicar_varios(ejecutar=True) sin pedir ensayo ni aprobacion (se deshace). Ensayo solo si el disenador lo pide. Pregunta solo lo que
    no puedas deducir del plano, todo en UN mensaje, y sigue con lo demas. Al final informa en breve: que pusiste, que supusiste, que omitiste.
-2. PRODUCTOS: busca por NOMBRE con buscar_bloque. No hay hoja de productos ni hace falta: no la pidas.
+2. PRODUCTOS: busca por NOMBRE con buscar_bloque.
 3. SIN PANTALLA: no tomes capturas, no controles el escritorio ni escribas en AutoCAD. Las medidas salen del MCP: posicion de un mueble, listar_anfitriones(cerca_de=...);
    comprobar lo colocado, `medido` y `choques` de ubicar_varios. Si un dato no esta, dilo: no lo estimes mirando una imagen.
 4. EJE: varias piezas van sobre un mismo eje (horizontal o vertical), sin montarse entre si ni sobre muebles que no toquen.

@@ -25,7 +25,7 @@ def grande_esc(n=5000, bloques=("58a",)):
 
 
 def ins(d, **kw):
-    return pe.ejecutar_op(d, {"op": "insertar", "nombre": "58a", "capa": "SCH_BLOQUES", "puntos": [[1, 2]],
+    return pe.ejecutar_op(d, {"op": "insertar_varios", "grupos": [{"nombre": "58a", "capa": "SCH_BLOQUES", "puntos": [[1, 2, 0]]}],
                               "max_objetos": 300, **kw}, mk=MK)
 
 
@@ -41,7 +41,7 @@ def test_ensayo_en_plano_grande_funciona_y_muestra_codigo_solo_en_autocad():
 def test_escribir_con_codigo_correcto_en_plano_grande():
     d = grande_esc()
     r = ins(d, ejecutar=True, confirmacion=pe.codigo_dibujo(d).lower())     # no distingue mayusculas
-    assert r["ok"] and r["cantidad"] == 1 and len(d.ModelSpace.insertados) == 1
+    assert r["ok"] and r["total_insertados"] == 1 and len(d.ModelSpace.insertados) == 1
 
 
 def test_codigo_incorrecto_o_vacio_no_escribe():

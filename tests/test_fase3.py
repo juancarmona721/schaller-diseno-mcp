@@ -65,51 +65,35 @@ def op(doc, **kw):
     return pe.ejecutar_op(doc, {"max_objetos": 300, **kw}, mk=MK)
 
 
-# ---------- proteccion: ensayo, dibujo grande, no pisar ----------
-def test_ensayo_crear_bloque_no_escribe_nada():
-    d = Doc()
-    r = op(d, op="crear_bloque", nombres=["58a"], tamano=100, ejecutar=False)
-    assert r["ok"] and r["ejecutado"] is False and r["bloques"] == {"58a": "se_crearia"}
-    assert d.Blocks.agregados == []
-
-
-def test_crear_bloque_ejecutar_crea_circulo_y_texto():
-    d = Doc()
-    r = op(d, op="crear_bloque", nombres=["58a"], tamano=100, ejecutar=True)
-    assert r["bloques"] == {"58a": "creado"} and "58a" in d.Blocks.nombres
-
-
-def test_crear_bloque_existente_no_se_toca():
-    d = Doc(bloques=["58a"])
-    r = op(d, op="crear_bloque", nombres=["58a", "ohm"], tamano=50, ejecutar=True)
-    assert r["bloques"]["58a"].startswith("ya_existia") and r["bloques"]["ohm"] == "creado"
-    assert len(d.Blocks.agregados) == 1  # solo se agrego 'ohm'
+# ---------- proteccion: ensayo, dibujo grande, insertar ----------
+def lote(doc, puntos=((0, 0, 0),), capa="DL-TEST-X", **kw):
+    return op(doc, op="insertar_varios", grupos=[{"nombre": "58a", "capa": capa, "puntos": [list(p) for p in puntos]}], **kw)
 
 
 def test_se_niega_en_dibujo_grande_sin_confirmacion():
-    d = Doc(objetos=12046)
-    for o in ({"op": "crear_bloque", "nombres": ["x"], "tamano": 1}, {"op": "insertar", "nombre": "x", "capa": "C", "puntos": [[0, 0]]}):
-        r = op(d, ejecutar=True, **o)
-        assert r["ok"] is False and r["error"] == "dibujo_grande_requiere_confirmacion"
-    assert d.Blocks.agregados == [] and d.ModelSpace.insertados == [] and d.Layers.agregados == []
+    d = Doc(objetos=12046, bloques=["58a"])
+    r = lote(d, ejecutar=True)
+    assert r["ok"] is False and r["error"] == "dibujo_grande_requiere_confirmacion"
+    assert d.ModelSpace.insertados == [] and d.Layers.agregados == []
 
 
 def test_insertar_requiere_que_el_bloque_exista():
-    r = op(Doc(), op="insertar", nombre="58a", capa="DL-TEST-X", puntos=[[0, 0]], ejecutar=True)
-    assert r["error"] == "bloque_no_existe"
+    d = Doc()
+    r = lote(d, ejecutar=True)
+    assert r["error"] == "bloque_no_existe" and r["faltan"] == ["58a"] and d.ModelSpace.insertados == []
 
 
 def test_ensayo_insertar_no_escribe():
     d = Doc(bloques=["58a"])
-    r = op(d, op="insertar", nombre="58a", capa="DL-TEST-X", puntos=[[1, 2]], ejecutar=False)
-    assert r["ok"] and r["ejecutado"] is False and r["capa_existia"] is False
+    r = lote(d, ejecutar=False)
+    assert r["ok"] and r["ejecutado"] is False and r["grupos"][0]["capa_existia"] is False
     assert d.ModelSpace.insertados == [] and d.Layers.agregados == []
 
 
 def test_insertar_ejecutar_crea_capa_pone_rotacion_y_capa():
     d = Doc(bloques=["58a"])
-    r = op(d, op="insertar", nombre="58a", capa="DL-TEST-ILUMINACION", puntos=[[1, 2], [3.5, 4]], rotacion_grados=90, ejecutar=True)
-    assert r["cantidad"] == 2 and r["handles"] == ["ABC", "ABC"]
+    r = lote(d, puntos=[(1, 2, 90), (3.5, 4, 90)], capa="DL-TEST-ILUMINACION", ejecutar=True)
+    assert r["total_insertados"] == 2 and r["grupos"][0]["handles"] == ["ABC", "ABC"]
     assert d.Layers.agregados and "DL-TEST-ILUMINACION" in d.Layers.nombres
     (p, nombre, rot, ref) = d.ModelSpace.insertados[0]
     assert p == (1.0, 2.0, 0) and nombre == "58a" and math.isclose(rot, math.pi / 2) and ref.Layer == "DL-TEST-ILUMINACION"
@@ -117,7 +101,7 @@ def test_insertar_ejecutar_crea_capa_pone_rotacion_y_capa():
 
 def test_insertar_no_recrea_capa_existente():
     d = Doc(bloques=["58a"], capas=["DL-TEST-ILUMINACION"])
-    op(d, op="insertar", nombre="58a", capa="DL-TEST-ILUMINACION", puntos=[[0, 0]], ejecutar=True)
+    lote(d, capa="DL-TEST-ILUMINACION", ejecutar=True)
     assert d.Layers.agregados == []
 
 
