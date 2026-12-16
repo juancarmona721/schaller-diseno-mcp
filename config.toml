@@ -33,16 +33,3 @@ timeout_escritura_s = 30
 timeout_importar_s = 300
 # Tope de bloques por llamada.
 max_simbolos = 60
-
-[fichas]
-# Carpeta donde se escriben las fichas (HTML). Solo se escribe aqui; nunca fuera de esta carpeta.
-# Ruta relativa = dentro de la carpeta de instalacion (funciona en cualquier PC).
-carpeta = "fichas"
-# Extraccion del plano de diseno (para la CANTIDAD de cada tarjeta: copias del bloque en el plano). Opcional.
-# extraccion = 'RUTA_AL_CSV_productos_posiciones'
-
-[productos]
-hoja_accesorios = "Drivers y accesorios"
-# Hoja de productos: por ahora NO apunta a ningun archivo (se hara despues). Para activarla, quita el # y pon la ruta.
-# ruta_hoja = 'C:\ruta\a\la\hoja_de_productos.xlsx'
-hoja = "Productos"

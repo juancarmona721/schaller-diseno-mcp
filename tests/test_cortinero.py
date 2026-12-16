@@ -73,11 +73,8 @@ def test_pareja_con_la_receta_cuadricula_existente():
 
 
 def test_la_guia_trae_los_criterios_sin_sesgos_ni_listas_por_producto():
-    t = guia_diseno.FLUJO
-    for frase in ("MISMO EJE", "CRITERIOS DE DISENO DEL EQUIPO", "07U302410IN", "07U302410XO", "07U302405IN", "07U302415IN", "cabecero de la cama",
-                  "hasta ~200 mm pequena", "mas de 300 mm grande: 60 cm", "cortinero"):
+    t = guia_diseno.ESENCIAL + guia_diseno.TRABAJO
+    for frase in ("EJE", "IP20 45W", "IP68 45W", "IP20 25W", "IP20 75W", "cabecero", "pieza hasta 200 mm", "mas de 300 mm, 60 cm", "cortinero", "Keypads"):
         assert frase in t, frase
-    ini = t.index("CRITERIOS DE DISENO DEL EQUIPO")
-    seccion = t[ini:t.index("ANTES DE EMPEZAR")]
-    for prohibido in ("Nicole", "Mira R", "CCT 58", "CCT 78", "Nulla"):               # ni quien dio la regla ni ejemplos de productos (sesgan al modelo)
-        assert prohibido not in seccion, prohibido
+    for prohibido in ("Nicole", "Mira R", "CCT 78", "Nulla"):               # ni quien dio la regla ni ejemplos de productos (sesgan al modelo)
+        assert prohibido not in t, prohibido

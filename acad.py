@@ -18,11 +18,8 @@ PROBE_BLOQUES = AQUI / "sondas" / "sonda_bloques.py"
 PROBE_ESCRIBIR = AQUI / "sondas" / "sonda_escribir.py"
 PROBE_VISTA = AQUI / "sondas" / "sonda_vista.py"
 PROBE_SIMBOLOS = AQUI / "sondas" / "sonda_simbolos.py"
-PROBE_SVG = AQUI / "sondas" / "sonda_svg.py"
-PROBE_TARJETAS = AQUI / "sondas" / "sonda_tarjetas.py"
 PROBE_PLANO = AQUI / "sondas" / "sonda_plano.py"
 PROBE_ZONAS = AQUI / "sondas" / "sonda_zonas.py"
-PROBE_PATRONES = AQUI / "sondas" / "sonda_patrones.py"
 PROBE_INTENCIONES = AQUI / "sondas" / "sonda_intenciones.py"
 PROBE_DISENO = AQUI / "sondas" / "sonda_diseno.py"
 
@@ -84,26 +81,6 @@ def escribir(args: dict, timeout_s: float = 10.0, timeout_escritura_s: float = 3
         PROBE_ESCRIBIR, timeout_escritura_s, [json.dumps(args)],
         mensaje_timeout=(f"La escritura no termino en {timeout_escritura_s:g} s y NO se sabe si quedo a medias. "
                          "Revisa el dibujo (Ctrl+Z en AutoCAD deshace) y cierra cualquier dialogo abierto."))
-
-
-def dibujar_tarjetas(args: dict, timeout_s: float = 10.0, timeout_escritura_s: float = 30.0) -> dict:
-    """Dibuja tarjetas de producto en un dibujo (solo agrega). Primero comprueba que AutoCAD responde."""
-    previo = estado(timeout_s)
-    if not previo.get("ok"):
-        return previo
-    return _correr(
-        PROBE_TARJETAS, timeout_escritura_s, [json.dumps(args)],
-        mensaje_timeout=(f"El dibujo de tarjetas no termino en {timeout_escritura_s:g} s y NO se sabe si quedo a medias. "
-                         "Revisa el dibujo (Ctrl+Z en AutoCAD deshace) y cierra cualquier dialogo abierto."))
-
-
-def exportar_svg(nombres, destino_contiene=None, timeout_s: float = 10.0, timeout_lectura_s: float = 60.0) -> dict:
-    """Geometria de definiciones de bloque como SVG (solo lectura)."""
-    previo = estado(timeout_s)
-    if not previo.get("ok"):
-        return previo
-    return _correr(PROBE_SVG, timeout_lectura_s, [json.dumps({"destino_contiene": destino_contiene, "nombres": list(nombres)})],
-                   mensaje_timeout=f"La lectura de simbolos no termino en {timeout_lectura_s:g} s. Prueba con menos bloques o sube [autocad].timeout_lectura_s.")
 
 
 def importar_simbolos(args: dict, timeout_s: float = 10.0, timeout_importar_s: float = 300.0) -> dict:
@@ -181,16 +158,6 @@ def inventario_plano(timeout_s: float = 10.0, timeout_lectura_s: float = 60.0) -
         return previo
     return _correr(PROBE_ZONAS, timeout_lectura_s, [json.dumps({"modo": "inventario", "tiempo_max_s": max(5.0, timeout_lectura_s - 15)})],
                    mensaje_timeout=f"El inventario no termino en {timeout_lectura_s:g} s.")
-
-
-def extraer_patrones(destino_contiene=None, timeout_s: float = 10.0, timeout_lectura_s: float = 60.0) -> dict:
-    """Mina y extrae patrones de diseno e intenciones de un plano terminado."""
-    previo = estado(timeout_s)
-    if not previo.get("ok"):
-        return previo
-    if not previo.get("dibujo_activo"):
-        return {"ok": False, "error": "sin_dibujo", "detalle": "AutoCAD esta abierto pero no hay ningun dibujo activo."}
-    return _correr(PROBE_PATRONES, timeout_lectura_s)
 
 
 def ubicar_por_intencion(args: dict, timeout_s: float = 10.0, timeout_escritura_s: float = 30.0) -> dict:

@@ -4,7 +4,6 @@ import pytest
 
 import sonda_bloques as probe
 import acad
-import productos
 import server
 
 
@@ -92,65 +91,11 @@ def test_leer_bloques_sin_dibujo(monkeypatch):
     assert acad.leer_bloques()["error"] == "sin_dibujo"
 
 
-# ---------- hoja: nombres de bloque ----------
-def test_bloques_cad_separadores_y_vacios():
-    assert productos.bloques_cad({productos.BLOQUE: "58a"}) == ["58a"]
-    assert productos.bloques_cad({productos.BLOQUE: "ohm, ohm3 ; infi|x"}) == ["ohm", "ohm3", "infi", "x"]
-    assert productos.bloques_cad({productos.BLOQUE: "   "}) == []
-    assert productos.bloques_cad({productos.BLOQUE: None}) == []
-
-
-# ---------- herramientas del servidor ----------
-@pytest.fixture
-def hoja_falsa(monkeypatch):
-    prods = [
-        {"_fila": 2, productos.REF: "AAA1", productos.CORTO: "Downlight", productos.BLOQUE: "58a"},
-        {"_fila": 3, productos.REF: "BBB1", productos.CORTO: "Sin bloque", productos.BLOQUE: None},
-        {"_fila": 4, productos.REF: "SIN REFERENCIA", productos.CORTO: "Uno", productos.BLOQUE: "ohm"},
-        {"_fila": 5, productos.REF: "SIN REFERENCIA", productos.CORTO: "Dos", productos.BLOQUE: "zzz"},
-    ]
-    monkeypatch.setattr(server, "_hoja", lambda: ([], prods))
-
-
 def _fake_leer(monkeypatch, **extra):
     r = {"ok": True, "unidades": "milimetros", "truncado": False,
          "bloques": [{"nombre": "58a", "cantidad": 2, "capas": {"L1": 2}}],
          "posiciones": {"58a": [{"x": 1, "y": 2, "rotacion_grados": 0, "capa": "L1", "escala_x": 1}] * 2}, **extra}
     monkeypatch.setattr(server.acad, "leer_bloques", lambda **k: r)
-
-
-def test_ubicar_producto_ok(hoja_falsa, monkeypatch):
-    _fake_leer(monkeypatch)
-    r = server.ubicar_producto("aaa1")
-    assert r["ok"] and r["cantidad_en_dibujo"] == {"58a": 2} and len(r["posiciones"]["58a"]) == 2
-    assert "por confirmar" in r["aviso"] and r["unidades"] == "milimetros"
-
-
-def test_ubicar_producto_no_esta_en_el_dibujo(hoja_falsa, monkeypatch):
-    _fake_leer(monkeypatch, posiciones={}, bloques=[])
-    r = server.ubicar_producto("AAA1")
-    assert r["ok"] and r["cantidad_en_dibujo"] == {"58a": 0} and "Ninguno" in r["aviso"]
-
-
-def test_ubicar_producto_errores_claros(hoja_falsa, monkeypatch):
-    _fake_leer(monkeypatch)
-    assert server.ubicar_producto("NOEXISTE")["error"] == "no_encontrado"
-    assert server.ubicar_producto("BBB1")["error"] == "sin_bloque_asignado"
-    amb = server.ubicar_producto("SIN REFERENCIA")
-    assert amb["error"] == "referencia_ambigua" and len(amb["filas"]) == 2
-    assert server.ubicar_producto("SIN REFERENCIA", fila_excel=4)["ok"] is True
-
-
-def test_ubicar_producto_propaga_error_de_autocad(hoja_falsa, monkeypatch):
-    monkeypatch.setattr(server.acad, "leer_bloques",
-                        lambda **k: {"ok": False, "error": "autocad_no_responde", "detalle": "x"})
-    r = server.ubicar_producto("AAA1")
-    assert r["error"] == "autocad_no_responde" and r["referencia"] == "AAA1"
-
-
-def test_ubicar_truncado_avisa(hoja_falsa, monkeypatch):
-    _fake_leer(monkeypatch, truncado=True)
-    assert "incompleta" in server.ubicar_producto("AAA1")["aviso"]
 
 
 @pytest.mark.autocad

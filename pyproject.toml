@@ -14,7 +14,6 @@ authors = [
 dependencies = [
     "mcp>=1.3.0,<2",
     "pywin32>=306",
-    "openpyxl>=3.1.2",
     "pydantic>=2.0.0"
 ]
 
@@ -29,16 +28,7 @@ py-modules = [
     "server",
     "acad",
     "patrones_diseno",
-    "fichas",
-    "productos",
-    "referencias",
-    "render_simbolos",
-    "armar_excel",
-    "crear_biblioteca",
-    "crear_catalogo",
-    "extraer_textos",
-    "extraer_todos",
-    "leer_leyendas",
+    "actualizar",
     "registrar_claude",
     "motor_ubicacion",
     "zonas_motor",

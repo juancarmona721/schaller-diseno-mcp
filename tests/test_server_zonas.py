@@ -122,8 +122,8 @@ def test_la_sonda_solo_puede_borrar_las_capas_sch():
 def test_el_servidor_entrega_la_guia_completa_como_instrucciones_y_como_prompt():
     import asyncio
     ins = server.mcp.instructions
-    for clave in ("escanear_zonas", "perfil_proyecto", "ubicar_en_anfitrion", "ensayo", "quitar_colocaciones", "bloques_schaller_corregido",
-                  "linea de comandos", "regla de referencias", "pedir_referencias_finales"):
+    for clave in ("escanear_zonas", "perfil_proyecto", "ubicar_varios", "ensayo", "quitar_colocaciones", "bloques_schaller_corregido",
+                  "linea de comandos"):
         assert clave in ins.lower(), clave
     prompts = asyncio.run(server.mcp.list_prompts())
     assert [p.name for p in prompts] == ["guia_de_diseno"]
@@ -133,8 +133,8 @@ def test_el_servidor_entrega_la_guia_completa_como_instrucciones_y_como_prompt()
 
 def test_la_guia_no_contradice_las_reglas_del_equipo():
     import guia_diseno
-    assert "POR DEFINIR (cotizacion)" in guia_diseno.FLUJO and "DEFENSA" not in guia_diseno.FLUJO
-    assert "nunca lo inventes" in guia_diseno.FLUJO.lower() or "nunca lo inventes" in guia_diseno.FLUJO
+    todo = guia_diseno.ESENCIAL + guia_diseno.FLUJO + guia_diseno.TRABAJO
+    assert "nunca lo inventes" in guia_diseno.FLUJO and "DEFENSA" not in todo and "ficha" not in todo.lower()      # las fichas del Excel ya no existen
 
 
 def test_los_perfiles_viven_en_un_solo_sitio_por_usuario_y_no_en_la_carpeta_de_cada_copia():
@@ -212,12 +212,9 @@ def test_en_puntos_con_los_puntos_del_perfil_no_necesita_preguntar_nada(autocad,
 
 def test_la_guia_manda_autonomia_velocidad_y_pocas_preguntas():
     import guia_diseno
-    g = guia_diseno.FLUJO
-    for frase in ("AUTONOMIA", "EJECUTA directamente", "SUPUESTOS", "ubicar_varios", "UNA sola llamada", "NO llames a las herramientas en paralelo",
-                  'perfil_proyecto(accion="atributos")', "en_puntos", "modo_prueba"):
+    g = guia_diseno.ESENCIAL + guia_diseno.TRABAJO + guia_diseno.FLUJO
+    for frase in ("ACTUA", "sin pedir ensayo", "que supusiste", "ubicar_varios", "una sola llamada", 'perfil_proyecto(accion="atributos")', "en_puntos", "modo_prueba", "antes de borrar"):
         assert frase in g, frase
-    assert "Pregunta SOLO" in g
-    assert "pregúntamelo" not in g.lower() and "UNA aprobacion" not in g and "no pidas ensayo previo" in g      # ya no exige ensayo ni aprobacion
 
 
 # ------------------------------------------------------------------------------------------------ concurrencia (llamadas en paralelo)
@@ -428,10 +425,11 @@ def test_ninguna_herramienta_manda_a_confirmar_con_la_persona_fuera_de_borrar_co
         assert "hay que confirmar los espacios" not in texto
 
 
-def test_la_guia_explica_los_planos_sin_rotulos_y_los_anfitriones_girados():
+def test_la_guia_explica_los_planos_sin_rotulos():
     import guia_diseno
-    for frase in ("PLANOS SIN ROTULOS", "rol_origen", "NO tomes capturas", "ANFITRION GIRADO", "cabecera_local", "VARIAS PLANTAS", "NO es un piso", "MEDIDAS DEL PLANO", "medidas_plano"):
+    for frase in ("SIN nombres", "recinto 7", "sugerencias_roles", "No inventes zonas", "no asumas niveles", "`medidas`", "sin_contorno"):
         assert frase in guia_diseno.FLUJO, frase
+    assert "no tomes capturas" in guia_diseno.ESENCIAL
 
 
 def test_colocar_piezas_propias_no_invalida_la_cache_del_escaner(autocad, monkeypatch):

@@ -1,7 +1,6 @@
 import pytest
 
 import sonda_simbolos as ps
-import productos
 import server
 
 MK = lambda x, y, z=0.0: (x, y, z)  # noqa: E731
@@ -186,43 +185,3 @@ def test_elegir_doc_no_revela_nombres():
     doc, err = ps.elegir_doc([a, b], "zzz")
     assert doc is None and "0 documentos" in err and "Plano" not in err
     assert ps.elegir_doc([a, b], "dibujo", excluir=b)[0] is None
-
-
-# ---------- servidor ----------
-@pytest.fixture
-def hoja_falsa(monkeypatch):
-    prods = [
-        {"_fila": 2, productos.REF: "AAA1", productos.CORTO: "Downlight", productos.BLOQUE: "58a"},
-        {"_fila": 3, productos.REF: "BBB1", productos.CORTO: "Dos nombres", productos.BLOQUE: "dg, 58a"},
-        {"_fila": 4, productos.REF: "NOBLK", productos.CORTO: "Sin bloque", productos.BLOQUE: None},
-    ]
-    monkeypatch.setattr(server, "_hoja", lambda: ([], prods))
-    llamadas = []
-    monkeypatch.setattr(server.acad, "importar_simbolos",
-                        lambda args, timeout_s=10.0, timeout_importar_s=300.0: llamadas.append(args) or {"ok": True, "ejecutado": args["ejecutar"]})
-    return llamadas
-
-
-def test_servidor_sin_referencias_usa_todos_los_bloques_sin_repetir(hoja_falsa):
-    r = server.importar_simbolos("plano")
-    a = hoja_falsa[0]
-    assert a["nombres"] == ["58a", "dg"] and a["ejecutar"] is False and a["max_objetos"] == 300 and "ENSAYO" in r["aviso"]
-
-
-def test_servidor_con_referencias_y_destino(hoja_falsa):
-    server.importar_simbolos("plano", destino_contiene="dibujo", referencias=["bbb1"], ejecutar=True)
-    assert hoja_falsa[0]["nombres"] == ["dg", "58a"] and hoja_falsa[0]["destino_contiene"] == "dibujo" and hoja_falsa[0]["ejecutar"] is True
-
-
-def test_servidor_todo_o_nada_en_referencias(hoja_falsa):
-    r = server.importar_simbolos("plano", referencias=["AAA1", "NOEXISTE", "NOBLK"], ejecutar=True)
-    assert r["error"] == "items_con_problemas" and {p["referencia"] for p in r["problemas"]} == {"NOEXISTE", "NOBLK"}
-    assert hoja_falsa == []
-
-
-def test_servidor_desactivado_y_error_propagado(hoja_falsa, monkeypatch):
-    monkeypatch.setitem(server.CFG, "escritura", {"habilitada": False})
-    assert server.importar_simbolos("plano", ejecutar=True)["error"] == "escritura_desactivada" and hoja_falsa == []
-    monkeypatch.setitem(server.CFG, "escritura", {"habilitada": True})
-    monkeypatch.setattr(server.acad, "importar_simbolos", lambda *a, **k: {"ok": False, "error": "origen_no_valido", "detalle": "x"})
-    assert server.importar_simbolos("plano")["error"] == "origen_no_valido"

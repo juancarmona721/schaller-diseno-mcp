@@ -97,12 +97,6 @@ def _mcp():
 def _otras_dependencias():
     fallos = []
     try:
-        import openpyxl
-        wb = openpyxl.Workbook()
-        wb.active["A1"] = 1
-    except Exception as e:                                              # noqa: BLE001
-        fallos.append(f"openpyxl: {e}")
-    try:
         import pydantic
 
         class M(pydantic.BaseModel):
@@ -111,7 +105,7 @@ def _otras_dependencias():
         M.model_validate({"a": 1})
     except Exception as e:                                              # noqa: BLE001
         fallos.append(f"pydantic: {e}")
-    return _r("dependencias", "fallo" if fallos else "ok", "; ".join(fallos) or "openpyxl y pydantic operan")
+    return _r("dependencias", "fallo" if fallos else "ok", "; ".join(fallos) or "pydantic opera")
 
 
 def _ciclo_de_archivo(carpeta: Path):

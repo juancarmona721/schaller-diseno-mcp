@@ -3,7 +3,6 @@ import math
 import pytest
 
 import sonda_escribir as pe
-import productos
 import server
 
 MK = lambda x, y, z=0.0: (x, y, z)  # noqa: E731  (punto simple en vez de VARIANT COM)
@@ -124,78 +123,3 @@ def test_insertar_no_recrea_capa_existente():
 
 def test_operacion_desconocida():
     assert op(Doc(), op="borrar_todo")["error"] == "operacion_desconocida"
-
-
-# ---------- servidor ----------
-@pytest.fixture
-def hoja_falsa(monkeypatch):
-    prods = [
-        {"_fila": 2, productos.REF: "AAA1", productos.CORTO: "Downlight", productos.SISTEMA: "Iluminación", productos.BLOQUE: "58a"},
-        {"_fila": 3, productos.REF: "BBB1", productos.CORTO: "Sin bloque", productos.SISTEMA: "Audio", productos.BLOQUE: None},
-        {"_fila": 4, productos.REF: "CCC1", productos.CORTO: "Cinta", productos.SISTEMA: "Cinta LED", productos.BLOQUE: "cinta1, cinta2"},
-    ]
-    monkeypatch.setattr(server, "_hoja", lambda: ([], prods))
-
-
-@pytest.fixture
-def espia(monkeypatch):
-    llamadas = []
-
-    def falso(args, timeout_s=10.0, timeout_escritura_s=30.0):
-        llamadas.append(args)
-        return {"ok": True, "ejecutado": args["ejecutar"]}
-
-    monkeypatch.setattr(server.acad, "escribir", falso)
-    return llamadas
-
-
-def test_nombre_capa():
-    assert server.nombre_capa("DL-TEST-", "Iluminación") == "DL-TEST-ILUMINACION"
-    assert server.nombre_capa("DL-TEST-", "Cinta LED") == "DL-TEST-CINTA-LED"
-    assert server.nombre_capa("DL-TEST-", None) == "DL-TEST-PRODUCTOS"
-
-
-def test_por_defecto_es_ensayo(hoja_falsa, espia):
-    r = server.crear_bloque_producto("AAA1")
-    assert espia[0]["ejecutar"] is False and "ENSAYO" in r["aviso"]
-    r = server.insertar_producto("AAA1", [[0, 0]])
-    assert espia[1]["ejecutar"] is False and "ENSAYO" in r["aviso"]
-
-
-def test_ejecutar_true_se_pasa_y_manda_limite_de_objetos(hoja_falsa, espia):
-    server.insertar_producto("AAA1", [[1, 2]], rotacion_grados=45, ejecutar=True)
-    a = espia[0]
-    assert a["ejecutar"] is True and a["nombre"] == "58a" and a["capa"] == "DL-TEST-ILUMINACION"
-    assert a["max_objetos"] == 300 and a["rotacion_grados"] == 45.0
-
-
-def test_crear_usa_todos_los_nombres_de_bloque(hoja_falsa, espia):
-    server.crear_bloque_producto("CCC1", tamano=80, ejecutar=True)
-    assert espia[0]["nombres"] == ["cinta1", "cinta2"] and espia[0]["tamano"] == 80.0
-
-
-def test_escritura_desactivada_no_llama_a_autocad(hoja_falsa, espia, monkeypatch):
-    monkeypatch.setitem(server.CFG, "escritura", {"habilitada": False})
-    assert server.crear_bloque_producto("AAA1", ejecutar=True)["error"] == "escritura_desactivada"
-    assert server.insertar_producto("AAA1", [[0, 0]], ejecutar=True)["error"] == "escritura_desactivada"
-    assert espia == []
-
-
-@pytest.mark.parametrize("pts", [[], [[1]], [["a", 2]], [[1e12, 0]], [[float("nan"), 0]], [[0, 0]] * 101])
-def test_puntos_invalidos_no_llegan_a_autocad(hoja_falsa, espia, pts):
-    assert server.insertar_producto("AAA1", pts, ejecutar=True)["error"] == "puntos_invalidos"
-    assert espia == []
-
-
-def test_errores_de_producto_no_llegan_a_autocad(hoja_falsa, espia):
-    assert server.insertar_producto("NOEXISTE", [[0, 0]], ejecutar=True)["error"] == "no_encontrado"
-    assert server.insertar_producto("BBB1", [[0, 0]], ejecutar=True)["error"] == "sin_bloque_asignado"
-    assert server.crear_bloque_producto("BBB1", ejecutar=True)["error"] == "sin_bloque_asignado"
-    assert server.crear_bloque_producto("AAA1", tamano=0, ejecutar=True)["error"] == "tamano_invalido"
-    assert espia == []
-
-
-def test_error_de_autocad_se_propaga(hoja_falsa, monkeypatch):
-    monkeypatch.setattr(server.acad, "escribir", lambda *a, **k: {"ok": False, "error": "autocad_no_responde", "detalle": "x"})
-    r = server.crear_bloque_producto("AAA1", ejecutar=True)
-    assert r["error"] == "autocad_no_responde" and r["referencia"] == "AAA1"

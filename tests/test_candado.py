@@ -517,4 +517,4 @@ def test_importar_biblioteca_con_nombres_copia_solo_esos_y_sin_nombres_toda_la_b
 def test_la_guia_dice_que_lo_que_nombra_el_usuario_se_encuentra_sin_pedirle_esquinas():
     import guia_diseno
     g = guia_diseno.FLUJO
-    assert "NUNCA le pidas" in g and "importar_biblioteca(nombres=" in g and "ubicar_varios" in g
+    assert "Nunca pidas esquinas" in g and "importar_biblioteca(nombres=" in g and "ubicar_varios" in guia_diseno.ESENCIAL

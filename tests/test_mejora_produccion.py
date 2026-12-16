@@ -66,13 +66,10 @@ def test_la_guia_no_se_contradice_sobre_el_ensayo():
     assert "Nicole" not in todo
 
 
-def test_sin_hoja_no_se_ofrecen_las_herramientas_del_excel_y_con_hoja_vuelven():
-    class Falso:
-        class _tool_manager:
-            _tools = {n: 1 for n in (*server.HERRAMIENTAS_DE_LA_HOJA, "ubicar_varios")}
-    assert server._ocultar_herramientas_sin_hoja(Falso, {"productos": {"ruta_hoja": "x.xlsx"}}) == []
-    assert set(server._ocultar_herramientas_sin_hoja(Falso, {"productos": {}})) == set(server.HERRAMIENTAS_DE_LA_HOJA)
-    assert list(Falso._tool_manager._tools) == ["ubicar_varios"]
+def test_no_se_ofrecen_las_herramientas_repetidas_ni_queda_nada_del_excel():
+    visibles = set(server.mcp._tool_manager._tools)
+    assert not visibles & set(server.HERRAMIENTAS_OCULTAS) and "ubicar_varios" in visibles
+    assert not [n for n in visibles if any(x in n for x in ("producto", "ficha", "tarjeta", "hoja", "referencia"))]
 
 
 # ---------------------------------------------------------------- linea con margen

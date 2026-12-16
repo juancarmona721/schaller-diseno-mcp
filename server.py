@@ -12,7 +12,6 @@ from mcp.server.fastmcp import FastMCP
 
 import acad
 import actualizar
-import fichas
 import metricas
 import salud
 import guia_diseno
@@ -20,9 +19,7 @@ import indice_biblioteca
 import medidas
 import motor_ubicacion
 import operaciones
-import productos
 import zonas_motor
-import referencias
 
 AQUI = Path(__file__).resolve().parent
 
@@ -78,23 +75,14 @@ def _serializado(fn):
     return envuelta
 
 salud.registrar_arranque(AQUI)
-mcp = FastMCP("diseno-mcp", instructions=guia_diseno.instrucciones(referencias.REGLA))
+mcp = FastMCP("diseno-mcp", instructions=guia_diseno.instrucciones())
 REF_JSON = AQUI / "referencias_finales.json"
 
 
 @mcp.prompt(name="guia_de_diseno", description="Como usar el MCP de diseno: flujo de zonas y ubicacion, y las reglas que no se negocian.")
 def guia_de_diseno() -> str:
     """Pega la guia de trabajo en la conversacion (util si el asistente no la esta aplicando)."""
-    return guia_diseno.FLUJO + "\nAplica esta guia en todo lo que sigue. Empieza revisando el estado de AutoCAD."
-
-
-def _hoja():
-    cfg = CFG.get("productos", {})
-    return productos.cargar(cfg.get("ruta_hoja"), cfg.get("hoja", "Productos"))
-
-
-def _error(e: productos.HojaError) -> dict:
-    return {"ok": False, "error": "hoja_no_disponible", "detalle": str(e)}
+    return guia_diseno.ESENCIAL + "\n" + guia_diseno.TRABAJO + "\n" + guia_diseno.FLUJO + "\nAplica esta guia en todo lo que sigue. Empieza revisando el estado de AutoCAD."
 
 
 @mcp.tool()
@@ -130,7 +118,8 @@ def _version_nueva() -> str | None:
     """La version publicada si es distinta de la instalada. Se consulta una sola vez por sesion y sin bloquear: sin internet no dice nada."""
     if "v" not in _AVISO_VERSION:
         v = None
-        if actualizar.version_local(AQUI):
+        desarrollo = (AQUI / ".git").exists() and actualizar._rama(AQUI) != "main"        # otra rama: cambios sin publicar, no es una version vieja
+        if not desarrollo and actualizar.version_local(AQUI):
             r = actualizar.estado(AQUI, timeout_s=2.0)
             v = r["publicada"] if r.get("ok") and not r.get("al_dia") else None
         _AVISO_VERSION["v"] = v
@@ -156,93 +145,9 @@ def estado_autocad() -> dict:
             **({"version_nueva": f"Hay una version nueva ({nueva}). Dilo una vez: para instalarla basta decir 'actualiza el MCP'."} if (nueva := _version_nueva()) else {})} if isinstance(r, dict) else r
 
 
-@mcp.tool()
-def listar_productos(sistema: str | None = None) -> dict:
-    """Lista los productos de la hoja: referencia, nombre corto, marca y sistema.
-
-    sistema (opcional): filtra por sistema, sin importar mayusculas ni tildes (ej. 'iluminacion', 'audio').
-    """
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    lista = productos.listar(prods, sistema)
-    return {"ok": True, "total": len(lista), "productos": lista}
-
-
-@mcp.tool()
-def ver_producto(referencia: str) -> dict:
-    """Todos los campos de un producto, por referencia exacta (ej. '1T8447DATR').
-
-    Si el producto tiene campos inventados, trae el aviso 'DATOS DE PRUEBA: <campos>'.
-    Si la referencia esta repetida (p. ej. 'SIN REFERENCIA'), devuelve todas las filas con ese valor.
-    """
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    hallados = productos.ver(prods, referencia)
-    if not hallados:
-        return {"ok": False, "error": "no_encontrado",
-                "detalle": f"No hay ninguna fila con la referencia '{referencia}'. Prueba buscar_producto."}
-    fichas = [productos.ficha(p) for p in hallados]
-    if len(fichas) == 1:
-        return {"ok": True, "producto": fichas[0]}
-    return {"ok": True, "aviso": f"Hay {len(fichas)} filas con la referencia '{referencia}'; distingue por fila_excel.",
-            "productos": fichas}
-
-
-@mcp.tool()
-def buscar_producto(texto: str) -> dict:
-    """Busca por texto en la referencia, el nombre corto y el nombre en Odoo (sin importar mayusculas ni tildes)."""
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    r = productos.buscar(prods, texto)
-    return {"ok": True, "total": len(r), "productos": r}
-
-
-@mcp.tool()
-def validar_hoja() -> dict:
-    """Revisa la hoja: referencias repetidas o 'SIN REFERENCIA', campos vacios y campos inventados, por producto.
-
-    'N/A' es un valor valido, no un campo vacio.
-    """
-    try:
-        enc, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    return {"ok": True, **productos.validar(prods, enc)}
-
-
 def _tiempos() -> dict:
     a = CFG.get("autocad", {})
     return {"timeout_s": float(a.get("timeout_s", 10)), "timeout_lectura_s": float(a.get("timeout_lectura_s", 60))}
-
-
-def _producto_unico(referencia, fila_excel=None, prods=None):
-    """(producto, None) si hay exactamente uno; (None, dict_de_error) si no. `prods` evita releer el Excel."""
-    if prods is None:
-        try:
-            _, prods = _hoja()
-        except productos.HojaError as e:
-            return None, _error(e)
-    hallados = productos.ver(prods, referencia)
-    if fila_excel is not None:
-        hallados = [p for p in hallados if p["_fila"] == fila_excel]
-    if not hallados:
-        return None, {"ok": False, "error": "no_encontrado",
-                      "detalle": f"No hay ninguna fila con la referencia '{referencia}'. Prueba buscar_producto."}
-    if len(hallados) > 1:
-        return None, {"ok": False, "error": "referencia_ambigua",
-                      "detalle": "Hay varias filas con esa referencia; repite la llamada con fila_excel.",
-                      "filas": [{"fila_excel": p["_fila"], "nombre_corto": p.get(productos.CORTO)} for p in hallados]}
-    return hallados[0], None
-
-
-def _base(p: dict) -> dict:
-    return {"referencia": p.get(productos.REF), "nombre_corto": p.get(productos.CORTO), "fila_excel": p["_fila"]}
 
 
 def _escritura() -> dict:
@@ -261,122 +166,6 @@ def _escritura_off() -> dict | None:
         return {"ok": False, "error": "escritura_desactivada",
                 "detalle": "Las herramientas que modifican el dibujo estan apagadas ([escritura].habilitada en config.toml)."}
     return None
-
-
-def nombre_capa(prefijo: str, sistema) -> str:
-    """DL-TEST- + sistema en mayusculas, sin tildes ni caracteres raros (ej. 'Cinta LED' -> DL-TEST-CINTA-LED)."""
-    limpio = "".join(c if c.isalnum() else "-" for c in productos.norm(sistema).upper()).strip("-")
-    return f"{prefijo}{limpio or 'PRODUCTOS'}"
-
-
-@mcp.tool()
-def crear_bloque_producto(referencia: str, fila_excel: int | None = None, tamano: float = 100.0,
-                          ejecutar: bool = False, confirmacion: str | int | None = None) -> dict:
-    """MODIFICA EL DIBUJO (solo agrega): crea la definicion de bloque PROVISIONAL de un producto.
-
-    Usa el nombre de la columna 'Bloque en CAD' de la hoja. El simbolo es un circulo con el nombre del bloque
-    (no el simbolo real del fabricante). `tamano` es el diametro, en unidades del dibujo.
-    Por defecto es un ENSAYO: dice que haria sin tocar el dibujo; con ejecutar=True lo crea.
-    Si el bloque ya existe no se toca. En dibujos grandes (planos reales) solo escribe con `confirmacion` (ver CANDADO).
-    """
-    if (off := _escritura_off()):
-        return off
-    if tamano <= 0:
-        return {"ok": False, "error": "tamano_invalido", "detalle": "tamano debe ser mayor que 0."}
-    p, err = _producto_unico(referencia, fila_excel)
-    if err:
-        return err
-    nombres = productos.bloques_cad(p)
-    if not nombres:
-        return {"ok": False, "error": "sin_bloque_asignado", **_base(p),
-                "detalle": "La hoja no tiene nombre de bloque CAD para este producto (columna vacia)."}
-    r = _escribir({"op": "crear_bloque", "nombres": nombres, "tamano": float(tamano), "ejecutar": bool(ejecutar),
-                   "confirmacion": confirmacion})
-    return {**_base(p), **r, **({} if ejecutar or not r.get("ok") else {"aviso": "ENSAYO: no se modifico nada. Repite con ejecutar=True."})}
-
-
-@mcp.tool()
-def insertar_producto(referencia: str, puntos: list[list[float]], rotacion_grados: float = 0.0,
-                      fila_excel: int | None = None, ejecutar: bool = False, confirmacion: str | int | None = None) -> dict:
-    """MODIFICA EL DIBUJO (solo agrega): inserta copias del bloque de un producto en los puntos [[x, y], ...].
-
-    Coordenadas en unidades del dibujo. Las copias van en la capa DL-TEST-<SISTEMA> (se crea si no existe).
-    El bloque debe existir ya (ver crear_bloque_producto). Si el producto tiene varios nombres de bloque, usa el primero.
-    Por defecto es un ENSAYO: no toca el dibujo; con ejecutar=True inserta. Maximo de puntos en config.toml.
-    """
-    if (off := _escritura_off()):
-        return off
-    maximo = int(_escritura().get("max_puntos", 100))
-    if not puntos or len(puntos) > maximo:
-        return {"ok": False, "error": "puntos_invalidos", "detalle": f"Indica entre 1 y {maximo} puntos [x, y]."}
-    try:
-        pts = [[float(x), float(y)] for x, y in puntos]
-    except (TypeError, ValueError):
-        return {"ok": False, "error": "puntos_invalidos", "detalle": "Cada punto debe ser [x, y] con numeros."}
-    if any(abs(v) > 1e9 or v != v for pt in pts for v in pt):
-        return {"ok": False, "error": "puntos_invalidos", "detalle": "Coordenadas fuera de rango."}
-    p, err = _producto_unico(referencia, fila_excel)
-    if err:
-        return err
-    nombres = productos.bloques_cad(p)
-    if not nombres:
-        return {"ok": False, "error": "sin_bloque_asignado", **_base(p),
-                "detalle": "La hoja no tiene nombre de bloque CAD para este producto (columna vacia)."}
-    capa = nombre_capa(_escritura().get("prefijo_capa", "DL-TEST-"), p.get(productos.SISTEMA))
-    r = _escribir({"op": "insertar", "nombre": nombres[0], "capa": capa, "puntos": pts,
-                   "rotacion_grados": float(rotacion_grados), "ejecutar": bool(ejecutar), "confirmacion": confirmacion})
-    aviso = {} if ejecutar or not r.get("ok") else {"aviso": "ENSAYO: no se modifico nada. Repite con ejecutar=True."}
-    return {**_base(p), **r, **aviso}
-
-
-@mcp.tool()
-def insertar_productos(items: list[dict], ejecutar: bool = False, confirmacion: str | int | None = None) -> dict:
-    """MODIFICA EL DIBUJO (solo agrega): inserta VARIOS productos de una vez.
-
-    items: lista de {"referencia": "...", "x": n, "y": n, "rotacion_grados": 0 (opcional), "fila_excel": n (solo si la
-    referencia esta repetida)}. Coordenadas en unidades del dibujo. Cada producto va en la capa DL-TEST-<SISTEMA>.
-    TODO O NADA: si un item es invalido o falta algun bloque en el dibujo, no se inserta nada y se lista cada problema.
-    Por defecto es un ENSAYO (no toca el dibujo); con ejecutar=True inserta. Maximo de items en config.toml.
-    """
-    if (off := _escritura_off()):
-        return off
-    maximo = int(_escritura().get("max_puntos", 100))
-    if not isinstance(items, list) or not items or len(items) > maximo:
-        return {"ok": False, "error": "items_invalidos", "detalle": f"Indica entre 1 y {maximo} items."}
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    prefijo = _escritura().get("prefijo_capa", "DL-TEST-")
-    grupos, problemas, resumen = {}, [], []
-    for i, it in enumerate(items, start=1):
-        try:
-            x, y = float(it["x"]), float(it["y"])
-            rot = float(it.get("rotacion_grados", 0) or 0)
-            if any(abs(v) > 1e9 or v != v for v in (x, y, rot)):
-                raise ValueError
-        except (TypeError, ValueError, KeyError, AttributeError):
-            problemas.append({"item": i, "error": "coordenadas_invalidas", "detalle": "Cada item necesita x e y numericos."})
-            continue
-        p, err = _producto_unico(it.get("referencia"), it.get("fila_excel"), prods)
-        if err:
-            problemas.append({"item": i, "referencia": it.get("referencia"), **{k: v for k, v in err.items() if k != "ok"}})
-            continue
-        nombres = productos.bloques_cad(p)
-        if not nombres:
-            problemas.append({"item": i, "referencia": it.get("referencia"), "error": "sin_bloque_asignado",
-                              "detalle": "La hoja no tiene nombre de bloque CAD para este producto."})
-            continue
-        capa = nombre_capa(prefijo, p.get(productos.SISTEMA))
-        grupos.setdefault((nombres[0], capa), []).append([x, y, rot])
-        resumen.append({"item": i, "referencia": p.get(productos.REF), "bloque": nombres[0], "capa": capa, "x": x, "y": y})
-    if problemas:
-        return {"ok": False, "error": "items_con_problemas", "detalle": "No se inserto nada: corrige estos items.",
-                "problemas": problemas}
-    r = _escribir({"op": "insertar_varios", "ejecutar": bool(ejecutar), "confirmacion": confirmacion,
-                   "grupos": [{"nombre": n, "capa": c, "puntos": pts} for (n, c), pts in grupos.items()]})
-    aviso = {} if ejecutar or not r.get("ok") else {"aviso": "ENSAYO: no se modifico nada. Repite con ejecutar=True."}
-    return {**r, "items": resumen, **aviso}
 
 
 @mcp.tool()
@@ -437,58 +226,6 @@ def insertar_bloques(items: list[dict], ejecutar: bool = False, confirmacion: st
                               for (n, lg, ex, ey), pts in grupos.items()]})
     aviso = {} if ejecutar or not r.get("ok") else {"aviso": "ENSAYO: no se modifico nada. Repite con ejecutar=True."}
     return {**r, "capa": capa, **aviso}
-
-
-@mcp.tool()
-def importar_simbolos(origen_contiene: str, destino_contiene: str | None = None,
-                      referencias: list[str] | None = None, ejecutar: bool = False,
-                      confirmacion: str | int | None = None) -> dict:
-    """MODIFICA EL DIBUJO DESTINO (solo agrega): copia los SIMBOLOS reales (definiciones de bloque) de un plano abierto.
-
-    origen_contiene: fragmento del nombre del plano ORIGEN (solo se lee su geometria; debe coincidir con 1 documento abierto).
-    destino_contiene: fragmento del nombre del dibujo DESTINO; si se omite, el dibujo activo. Se niega a escribir si el
-    destino tiene mas de [escritura].max_objetos_dibujo objetos (usa un dibujo de prueba).
-    referencias: productos a importar; si se omite, todos los de la hoja que tengan nombre de bloque.
-    Los simbolos se escalan a las unidades del destino segun la escala tipica con que se insertan en el origen, y se
-    CENTRAN en su punto base (asi, al insertar un producto en x, y, ese punto es el centro del simbolo).
-    Por defecto es un ENSAYO (lee el origen y dice que haria); con ejecutar=True los crea. Si el bloque ya existe, no se toca.
-    """
-    if (off := _escritura_off()):
-        return off
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    problemas, nombres = [], []
-    if referencias is None:
-        elegidos = [p for p in prods if productos.bloques_cad(p)]
-    else:
-        elegidos = []
-        for ref in referencias:
-            p, err = _producto_unico(ref, None, prods)
-            if err:
-                problemas.append({"referencia": ref, **{k: v for k, v in err.items() if k != "ok"}})
-            elif not productos.bloques_cad(p):
-                problemas.append({"referencia": ref, "error": "sin_bloque_asignado"})
-            else:
-                elegidos.append(p)
-    if problemas:
-        return {"ok": False, "error": "items_con_problemas", "detalle": "No se importo nada: corrige estas referencias.",
-                "problemas": problemas}
-    for p in elegidos:
-        for n in productos.bloques_cad(p):
-            if n not in nombres:
-                nombres.append(n)
-    maximo = int(CFG.get("simbolos", {}).get("max_simbolos", 60))
-    if not nombres or len(nombres) > maximo:
-        return {"ok": False, "error": "cantidad_invalida", "detalle": f"Se necesitan entre 1 y {maximo} bloques (hay {len(nombres)})."}
-    r = acad.importar_simbolos(
-        {"origen_contiene": origen_contiene, "destino_contiene": destino_contiene, "nombres": nombres,
-         "ejecutar": bool(ejecutar), "max_objetos": int(_escritura().get("max_objetos_dibujo", 300)),
-         "confirmacion": confirmacion},
-        timeout_s=_tiempos()["timeout_s"], timeout_importar_s=float(CFG.get("simbolos", {}).get("timeout_importar_s", 300)))
-    aviso = {} if ejecutar or not r.get("ok") else {"aviso": "ENSAYO: se leyo el origen pero no se modifico nada. Repite con ejecutar=True."}
-    return {**r, "bloques_pedidos": nombres, **aviso}
 
 
 @mcp.tool()
@@ -980,20 +717,6 @@ def buscar_en_plano(termino: str, tipo_espacio: str | None = None, limite: int =
         "total": len(coincidencias),
         "resultados": coincidencias
     }
-
-
-# Desactivada por ahora (no expuesta al asistente): clasificaba mobiliario con criterios distintos al escaner y confundia.
-def extraer_patrones_diseno(destino_contiene: str | None = None) -> dict:
-    """SOLO LECTURA: analiza un plano de diseno terminado para extraer el ADN de diseno de Schaller.
-
-    Extrae relaciones relativas (vectores de intencion) en vez de coordenadas rigidas:
-    - Distancia al muro mas cercano (para acento de arte o foseados).
-    - Elemento anfitrion mas cercano (mesa, cama, isla, etc.).
-    - Interdistancia ritmica entre luminarias o parlantes repetidos.
-    - Intencion inferida (audio comensales, perimetro rasante, tarea cocina, etc.).
-    Permite aprender los criterios de diseno de la firma a partir de planos historicos.
-    """
-    return acad.extraer_patrones(destino_contiene, **_tiempos())
 
 
 @mcp.tool()
@@ -1732,239 +1455,6 @@ def _resolver_productos_del_indice(items: list) -> tuple[list, dict, list]:
     return items, {k: v["bloque"] for k, v in hallados.items()}, avisos
 
 
-def _accesorios() -> list[dict]:
-    cfg = CFG.get("productos", {})
-    try:
-        return productos.cargar_accesorios(cfg.get("ruta_hoja"), cfg.get("hoja_accesorios", "Drivers y accesorios"))
-    except productos.HojaError:
-        return []  # los accesorios son opcionales: la ficha sale igual, sin esa seccion
-
-
-def _ficha_de(p: dict, accs: list[dict]) -> dict:
-    capa = nombre_capa(_escritura().get("prefijo_capa", "DL-TEST-"), p.get(productos.SISTEMA))
-    return fichas.armar_ficha(p, accs, capa)
-
-
-def _elegir(prods, referencias=None, filas_excel=None, sistemas=None):
-    """(productos elegidos sin repetir, problemas). Sin criterios: todos. Todo o nada si algun item es invalido."""
-    if referencias is None and filas_excel is None:
-        elegidos, problemas = list(prods), []
-    else:
-        elegidos, problemas = [], []
-        for ref in referencias or []:
-            p, err = _producto_unico(ref, None, prods)
-            if err:
-                problemas.append({"referencia": ref, **{k: v for k, v in err.items() if k != "ok"}})
-            else:
-                elegidos.append(p)
-        for fila in filas_excel or []:
-            p = next((x for x in prods if x["_fila"] == fila), None)
-            if p is None:
-                problemas.append({"fila_excel": fila, "error": "fila_no_encontrada"})
-            else:
-                elegidos.append(p)
-        elegidos = list({p["_fila"]: p for p in elegidos}.values())  # sin repetir
-    if sistemas:
-        quiero = {productos.norm(s) for s in sistemas}
-        elegidos = [p for p in elegidos if productos.norm(p.get(productos.SISTEMA)) in quiero]
-    return elegidos, problemas
-
-
-def _ruta_cfg(valor) -> str | None:
-    """Rutas de config.toml: las relativas se resuelven contra la carpeta del servidor (sirve en cualquier PC)."""
-    if not valor:
-        return None
-    r = Path(valor)
-    return str(r if r.is_absolute() else AQUI / r)
-
-
-def _carpeta_fichas():
-    c = _ruta_cfg(CFG.get("fichas", {}).get("carpeta"))
-    return Path(c) if c else None
-
-
-@mcp.tool()
-def exportar_simbolos(destino_contiene: str | None = None, referencias: list[str] | None = None,
-                      filas_excel: list[int] | None = None) -> dict:
-    """Guarda como imagen (SVG) el dibujo de los simbolos de los productos, leyendolos de un dibujo abierto (solo lectura).
-
-    Lee las definiciones de bloque del dibujo indicado (destino_contiene: fragmento del nombre; si se omite, el activo),
-    tipicamente el dibujo donde ya se importaron los simbolos. Escribe SOLO en [fichas].carpeta\\simbolos. Dibuja lineas,
-    polilineas, circulos y arcos (y bloques anidados); rellenos, textos y solidos se cuentan como omitidos.
-    Sin criterios usa todos los productos con bloque asignado. No modifica AutoCAD.
-    """
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    carpeta = _carpeta_fichas()
-    if not carpeta:
-        return {"ok": False, "error": "sin_carpeta", "detalle": "Falta [fichas].carpeta en config.toml."}
-    elegidos, problemas = _elegir(prods, referencias, filas_excel)
-    if problemas:
-        return {"ok": False, "error": "items_con_problemas", "detalle": "No se exporto nada: corrige estos items.", "problemas": problemas}
-    nombres = []
-    for p in elegidos:
-        for n in productos.bloques_cad(p):
-            if n not in nombres:
-                nombres.append(n)
-    if not nombres:
-        return {"ok": False, "error": "sin_bloques", "detalle": "Ningun producto elegido tiene nombre de bloque CAD."}
-    r = acad.exportar_svg(nombres, destino_contiene, **_tiempos())
-    if not r.get("ok"):
-        return r
-    destino = (carpeta / "simbolos").resolve()
-    destino.mkdir(parents=True, exist_ok=True)
-    resumen = {}
-    for n, v in r["simbolos"].items():
-        if v.get("svg"):
-            arch = (destino / f"{fichas.slug(n)}.svg").resolve()
-            if arch.parent != destino:
-                resumen[n] = {"error": "ruta_invalida"}
-                continue
-            arch.write_text(v["svg"], encoding="utf-8")
-            resumen[n] = {"archivo": arch.name, "primitivas": v["primitivas"], "omitidas": v["omitidas"]}
-        else:
-            resumen[n] = {"error": v.get("error", "sin_geometria_dibujable"), "omitidas": v.get("omitidas")}
-    return {"ok": True, "carpeta": str(destino), "con_imagen": sum("archivo" in v for v in resumen.values()), "simbolos": resumen}
-
-
-@mcp.tool()
-def generar_tarjetas(sistemas: list[str] | None = None, referencias: list[str] | None = None,
-                     filas_excel: list[int] | None = None) -> dict:
-    """Genera tarjetas de producto en el formato de la referencia (tarjetas.html, solo dentro de [fichas].carpeta).
-
-    Cada tarjeta: INSTALACION, simbolo, REF (marca), DESCRIPTION, CANTIDAD y TIPO DE CONEXION, mas la leyenda de convenciones.
-    El simbolo sale de las imagenes de exportar_simbolos (si no hay, queda 'sin simbolo'). CANTIDAD = copias del bloque en el
-    plano de diseno, tomada de la extraccion ([fichas].extraccion); '*' si varios productos comparten el bloque; 'sin dato' si
-    el producto no tiene bloque. Filtra por sistemas (ej. ['Audio', 'Control', 'Redes']) o por referencias / filas.
-    Los datos inventados salen en naranja cursiva. No modifica AutoCAD ni la hoja.
-    """
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    carpeta = _carpeta_fichas()
-    if not carpeta:
-        return {"ok": False, "error": "sin_carpeta", "detalle": "Falta [fichas].carpeta en config.toml."}
-    elegidos, problemas = _elegir(prods, referencias, filas_excel, sistemas)
-    if problemas:
-        return {"ok": False, "error": "items_con_problemas", "detalle": "No se genero nada: corrige estos items.", "problemas": problemas}
-    if not elegidos:
-        return {"ok": False, "error": "sin_productos", "detalle": "Ningun producto cumple el filtro."}
-    svgs = {}
-    for p in elegidos:
-        for b in productos.bloques_cad(p):
-            arch = carpeta / "simbolos" / f"{fichas.slug(b)}.svg"
-            if arch.is_file():
-                svgs[b] = arch.read_text(encoding="utf-8")
-    por_bloque = fichas.cantidades_desde_csv(_ruta_cfg(CFG.get("fichas", {}).get("extraccion")))
-    cant, compartidos = fichas.calcular_cantidades(prods, elegidos, por_bloque)
-    accs = _accesorios()
-    lista = [_ficha_de(p, accs) for p in elegidos]
-    nombre = "tarjetas.html"
-    if sistemas or referencias or filas_excel:  # un filtro no pisa el archivo con todas las tarjetas
-        partes = sistemas or ["seleccion"]
-        nombre = "tarjetas_" + "-".join(fichas.slug(productos.norm(s)) for s in partes)[:60] + ".html"
-    r = fichas.generar_tarjetas(lista, svgs, cant, carpeta, compartidos, nombre)
-    return {"ok": True, **r, "con_cantidad_compartida": len(compartidos)}
-
-
-@mcp.tool()
-def crear_tarjetas_cad(destino_contiene: str | None = None, sistemas: list[str] | None = None,
-                       referencias: list[str] | None = None, filas_excel: list[int] | None = None,
-                       columnas: int = 8, x0: float = 0.0, y0: float = 0.0, ancho_tarjeta: float = 1800.0,
-                       incluir_leyenda: bool = True, incluir_sin_simbolo: bool = False, ejecutar: bool = False) -> dict:
-    """MODIFICA EL DIBUJO (solo agrega): dibuja en AutoCAD las tarjetas de producto del formato de referencia.
-
-    Cada tarjeta: INSTALACION, simbolo real del producto (copia del bloque ya presente en el dibujo, escalada para caber),
-    REF (marca), DESCRIPTION, CANTIDAD y TIPO DE CONEXION, mas la leyenda de convenciones. Valores en azul; lo inventado en
-    naranja inclinado. Solo se dibujan los productos cuyo simbolo YA esta en el dibujo (importalos antes con importar_simbolos),
-    salvo incluir_sin_simbolo=True. CANTIDAD viene de la extraccion del plano ([fichas].extraccion).
-    destino_contiene: fragmento del nombre del dibujo destino (si se omite, el activo). x0, y0: esquina superior izquierda de la
-    primera tarjeta; columnas: tarjetas por fila; ancho_tarjeta en unidades del dibujo (todo se escala proporcional).
-    Por defecto es un ENSAYO (calcula y dice que haria); con ejecutar=True dibuja. Se niega en dibujos grandes.
-    """
-    if (off := _escritura_off()):
-        return off
-    if not (1 <= int(columnas) <= 20) or not (200 <= float(ancho_tarjeta) <= 20000):
-        return {"ok": False, "error": "parametros_invalidos", "detalle": "columnas entre 1 y 20; ancho_tarjeta entre 200 y 20000."}
-    if any(v != v or abs(v) > 1e9 for v in (float(x0), float(y0))):
-        return {"ok": False, "error": "parametros_invalidos", "detalle": "x0 / y0 fuera de rango."}
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    elegidos, problemas = _elegir(prods, referencias, filas_excel, sistemas)
-    if problemas:
-        return {"ok": False, "error": "items_con_problemas", "detalle": "No se dibujo nada: corrige estos items.", "problemas": problemas}
-    if not elegidos:
-        return {"ok": False, "error": "sin_productos", "detalle": "Ningun producto cumple el filtro."}
-    por_bloque = fichas.cantidades_desde_csv(_ruta_cfg(CFG.get("fichas", {}).get("extraccion")))
-    cant, compartidos = fichas.calcular_cantidades(prods, elegidos, por_bloque)
-    accs = _accesorios()
-    orden = list(dict.fromkeys(p.get(productos.SISTEMA) for p in elegidos))      # sistemas en el orden de la hoja
-    tarjetas = []
-    for sis in orden:
-        for p in (x for x in elegidos if x.get(productos.SISTEMA) == sis):
-            f = _ficha_de(p, accs)
-            tec = {c["nombre"]: {"v": None if c["vacio"] else c["valor"], "inv": c["inventado"]} for c in f["tecnicos"]}
-            q = cant.get(p["_fila"])
-            tarjetas.append({
-                "fila_excel": p["_fila"], "referencia": p.get(productos.REF), "marca": p.get(productos.MARCA),
-                "descripcion": p.get(productos.CORTO), "instalacion": tec["Instalación"], "conexion": tec["Tipo de conexión"],
-                "cantidad": None if q is None else (f"{q}*" if p["_fila"] in compartidos else str(q)),
-                "bloques": productos.bloques_cad(p)})
-    cfg = _escritura()
-    r = acad.dibujar_tarjetas(
-        {"op": "tarjetas", "destino_contiene": destino_contiene, "tarjetas": tarjetas, "columnas": int(columnas),
-         "x0": float(x0), "y0": float(y0), "ancho": float(ancho_tarjeta), "leyenda": bool(incluir_leyenda),
-         "incluir_sin_simbolo": bool(incluir_sin_simbolo), "ejecutar": bool(ejecutar),
-         "max_objetos": int(cfg.get("max_objetos_dibujo", 300))},
-        timeout_s=_tiempos()["timeout_s"], timeout_escritura_s=float(cfg.get("timeout_escritura_s", 30)))
-    aviso = {} if ejecutar or not r.get("ok") else {"aviso": "ENSAYO: no se modifico nada. Repite con ejecutar=True."}
-    return {**r, **aviso}
-
-
-@mcp.tool()
-def ver_ficha(referencia: str, fila_excel: int | None = None) -> dict:
-    """Arma la ficha de UN producto y devuelve su contenido organizado por secciones (no escribe archivos).
-
-    Secciones: identificacion, datos tecnicos, especificaciones adicionales, drivers y accesorios asociados, CAD, fuente.
-    Los datos INVENTADOS (PRUEBA) vienen con inventado=true; la ficha avisa cuantos son. Nunca se inventan referencias
-    ni nombres de bloque. fila_excel: solo si la referencia esta repetida (p. ej. 'SIN REFERENCIA').
-    """
-    p, err = _producto_unico(referencia, fila_excel)
-    if err:
-        return err
-    return {"ok": True, "ficha": _ficha_de(p, _accesorios())}
-
-
-@mcp.tool()
-def generar_fichas(referencias: list[str] | None = None, filas_excel: list[int] | None = None) -> dict:
-    """Genera las fichas en HTML (una pagina por producto + indice.html), SOLO dentro de [fichas].carpeta de config.toml.
-
-    Sin argumentos genera TODAS las fichas de la hoja. Con referencias y/o filas_excel, solo esas (todo o nada si alguna
-    no existe o esta repetida; para las repetidas usa filas_excel). Reescribe las fichas anteriores de esa carpeta.
-    No modifica AutoCAD ni la hoja. Los datos inventados salen en naranja cursiva con un aviso de PRUEBA.
-    """
-    try:
-        _, prods = _hoja()
-    except productos.HojaError as e:
-        return _error(e)
-    elegidos, problemas = _elegir(prods, referencias, filas_excel)
-    if problemas:
-        return {"ok": False, "error": "items_con_problemas", "detalle": "No se genero nada: corrige estos items.", "problemas": problemas}
-    carpeta = _ruta_cfg(CFG.get("fichas", {}).get("carpeta"))
-    if not carpeta:
-        return {"ok": False, "error": "sin_carpeta", "detalle": "Falta [fichas].carpeta en config.toml."}
-    accs = _accesorios()
-    lista = [_ficha_de(p, accs) for p in elegidos]
-    r = fichas.generar(lista, carpeta)
-    return {"ok": True, "total": len(lista), "con_datos_inventados": sum(f["es_prueba"] for f in lista),
-            "con_accesorios": sum(bool(f["accesorios"]) for f in lista), **r}
-
-
 @mcp.tool()
 def zoom_extents() -> dict:
     """Acerca la vista de AutoCAD a todo el contenido del dibujo (Zoom Extents), para ver lo recien dibujado.
@@ -1983,77 +1473,6 @@ def bloques_en_dibujo(limite_objetos: int = 5000) -> dict:
     sin necesidad.
     """
     return acad.leer_bloques(limite=limite_objetos, **_tiempos())
-
-
-@mcp.tool()
-def ubicar_producto(referencia: str, fila_excel: int | None = None, max_posiciones: int = 50,
-                    limite_objetos: int = 5000) -> dict:
-    """Busca en el dibujo abierto los bloques de un producto y devuelve donde estan (solo lectura).
-
-    Toma el nombre de bloque de la columna 'Bloque en CAD (sugerido, por confirmar)' de la hoja y devuelve, por cada
-    copia en el modelo, X, Y, rotacion y capa (en las unidades del dibujo). El nombre del bloque esta 'por confirmar'.
-    fila_excel: solo si la referencia esta repetida (p. ej. 'SIN REFERENCIA').
-    """
-    p, err = _producto_unico(referencia, fila_excel)
-    if err:
-        return err
-    nombres = productos.bloques_cad(p)
-    base = _base(p)
-    if not nombres:
-        return {"ok": False, "error": "sin_bloque_asignado", **base,
-                "detalle": "La hoja no tiene nombre de bloque CAD para este producto (columna vacia)."}
-    r = acad.leer_bloques(nombres=nombres, limite=limite_objetos, max_posiciones=max_posiciones, **_tiempos())
-    if not r.get("ok"):
-        return {**r, **base}
-    pos = r["posiciones"]
-    en_dibujo = {n.casefold(): n for n in pos}
-    encontrados = {n: len(pos[en_dibujo[n.casefold()]]) for n in nombres if n.casefold() in en_dibujo}
-    totales = {b["nombre"].casefold(): b["cantidad"] for b in r["bloques"]}
-    return {
-        "ok": True, **base,
-        "bloques_buscados": nombres,
-        "cantidad_en_dibujo": {n: totales.get(n.casefold(), 0) for n in nombres},
-        "posiciones": pos,
-        "unidades": r["unidades"],
-        "truncado": r["truncado"],
-        "aviso": "El nombre de bloque viene de una columna 'por confirmar'; verificar antes de usarlo."
-                 + (" Lectura incompleta: el dibujo tiene mas objetos que limite_objetos." if r["truncado"] else "")
-                 + ("" if encontrados else " Ninguno de esos bloques esta insertado en el dibujo abierto."),
-    }
-
-
-@mcp.tool()
-def pedir_referencias_finales(productos_fichas: list[str]) -> dict:
-    """Cierre del plano: dice que referencias faltan y redacta la peticion de la cotizacion al usuario (solo lectura).
-
-    Llamarla cuando el usuario indique que el plano esta terminado. productos_fichas: nombres de los productos que
-    tienen ficha en el DWG (sin datos de cliente). Devuelve cuales no tienen referencia confirmada y el mensaje a
-    mostrar. No lee AutoCAD ni la cotizacion: la referencia la da el usuario.
-    """
-    sin, con = referencias.pendientes(productos_fichas, referencias.cargar(REF_JSON))
-    return {"ok": True, "regla": referencias.REGLA, "marcador": referencias.MARCADOR,
-            "sin_referencia": sin, "con_referencia": con, "mensaje_para_el_usuario": referencias.solicitud(sin)}
-
-
-@mcp.tool()
-def registrar_referencias(items: list[dict], fuente: str, confirmado_por_usuario: bool = False) -> dict:
-    """Guarda las referencias REALES de la cotizacion, para ponerlas luego en las fichas.
-
-    items: [{"producto": "<nombre de la ficha>", "referencia": "<referencia real>"}]. fuente: de donde salen (p. ej.
-    'cotizacion v3'). Solo guarda si confirmado_por_usuario=true (el usuario las dio o confirmo). Escribe unicamente
-    referencias_finales.json junto al servidor; no toca AutoCAD. Rechaza referencias vacias o 'POR DEFINIR'.
-    """
-    if not confirmado_por_usuario:
-        return {"ok": False, "error": "falta_confirmacion",
-                "detalle": "Las referencias deben venir del usuario o de su cotizacion. Pide confirmacion y repite con "
-                           "confirmado_por_usuario=true. No se guardo nada."}
-    if not fuente.strip():
-        return {"ok": False, "error": "falta_fuente", "detalle": "Indica de donde salen (p. ej. 'cotizacion v3')."}
-    try:
-        todas = referencias.guardar(REF_JSON, items, fuente.strip())
-    except ValueError as e:
-        return {"ok": False, "error": "item_invalido", "detalle": str(e)}
-    return {"ok": True, "guardadas": len(items), "total_confirmadas": len(todas), "archivo": REF_JSON.name}
 
 
 def _resultado_como_dict(res):
@@ -2094,20 +1513,17 @@ def _activar_registro_de_uso() -> None:
 _activar_registro_de_uso()
 
 
-# Herramientas que SOLO funcionan con la hoja de productos (Excel). Sin hoja configurada fallan siempre y desvian al asistente, que acaba pidiendo la hoja: no se ofrecen.
-# Para recuperarlas basta poner [productos].ruta_hoja en config.toml y reiniciar.
-HERRAMIENTAS_DE_LA_HOJA = ("listar_productos", "ver_producto", "buscar_producto", "validar_hoja", "crear_bloque_producto", "insertar_producto", "insertar_productos",
-                           "ubicar_producto", "exportar_simbolos", "generar_tarjetas", "crear_tarjetas_cad", "ver_ficha", "generar_fichas")
+# Herramientas que no se ofrecen al asistente porque repiten a ubicar_varios o desvian del trabajo (imagenes, dibujos que nadie pide). El codigo sigue aqui: para
+# devolver una basta quitarla de la lista.
+HERRAMIENTAS_OCULTAS = ("ubicar_en_anfitrion", "ubicar_en_seleccion", "ubicar_por_intencion", "ver_plano", "dibujar_espacios", "dibujar_flechas")
 
 
-def _ocultar_herramientas_sin_hoja(servidor, cfg: dict) -> list[str]:
-    if (cfg.get("productos") or {}).get("ruta_hoja"):
-        return []
+def _ocultar_herramientas(servidor) -> list[str]:
     tabla = servidor._tool_manager._tools
-    return [n for n in HERRAMIENTAS_DE_LA_HOJA if tabla.pop(n, None) is not None]
+    return [n for n in HERRAMIENTAS_OCULTAS if tabla.pop(n, None) is not None]
 
 
-_ocultar_herramientas_sin_hoja(mcp, CFG)
+_ocultar_herramientas(mcp)
 
 
 def main():

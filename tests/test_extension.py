@@ -19,7 +19,7 @@ def test_manifest_cumple_la_especificacion():
     m = json.loads(MANIFEST.read_text(encoding="utf-8"))
     assert cm.validar(m) == []
     assert m["server"]["type"] == "node" and m["compatibility"]["platforms"] == ["win32"]
-    assert m["name"] == "schaller-diseno" and "ubicar_en_anfitrion" in {t["name"] for t in m["tools"]}
+    assert m["name"] == "schaller-diseno" and "ubicar_varios" in {t["name"] for t in m["tools"]}
 
 
 def test_validador_detecta_manifests_rotos():
@@ -65,7 +65,7 @@ def test_el_lanzador_arranca_el_servidor_real_por_stdio():
     if not (RAIZ / ".venv" / "Scripts" / "python.exe").is_file():
         pytest.skip("necesita la instalacion con .venv en la raiz del proyecto")
     nombres, ping = asyncio.run(correr())
-    assert ping == "ok" and {"ubicar_en_anfitrion", "escanear_zonas", "quitar_colocaciones", "estado_autocad"} <= nombres
+    assert ping == "ok" and {"ubicar_varios", "escanear_zonas", "quitar_colocaciones", "estado_autocad"} <= nombres
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="necesita Node.js")

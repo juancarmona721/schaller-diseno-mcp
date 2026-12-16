@@ -20,7 +20,7 @@
   "tools": [
     { "name": "estado_autocad", "description": "Comprueba que AutoCAD responde y que dibujo hay activo." },
     { "name": "escanear_zonas", "description": "Detecta los espacios del plano (vivienda, oficina, hotel...)." },
-    { "name": "ubicar_en_anfitrion", "description": "Ubica productos segun la geometria real de un mueble (ensayo por defecto)." },
+    { "name": "ubicar_varios", "description": "Coloca todo el diseno de una vez segun la geometria real de los muebles." },
     { "name": "quitar_colocaciones", "description": "Borra solo lo colocado por el MCP (capas SCH_ILUMINACION y SCH_AUDIO)." }
   ],
   "tools_generated": true,
