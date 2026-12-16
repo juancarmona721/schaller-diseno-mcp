@@ -219,7 +219,7 @@ def test_nombres_de_la_biblioteca_corregida():
     ("bloques_schaller_corregido.dwg", True, 0),
     ("Bloques-Schaller_Corregido (1).dwg", True, 0),
     ("bloques_schaller.dwg", True, 1),                 # la antigua: valida pero con menos prioridad
-    ("V5_ MOLTENI VILLA- CASA SCHALLER 20.10.26.dwg", False, 2),
+    ("V5_ PROYECTO DEMO 01.01.26.dwg", False, 2),
     ("Dibujo1.dwg", False, 2),
 ])
 def test_reconoce_la_biblioteca_con_espacio_guion_o_guion_bajo(nombre, es_bib, prioridad):

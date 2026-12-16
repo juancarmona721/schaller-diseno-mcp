@@ -177,7 +177,7 @@ def test_tipologia_se_deduce_y_se_puede_forzar():
 
 # ----------------------------------------------------------------------------------------------- perfil en disco y cache
 def test_perfil_ida_y_vuelta_y_slug(tmp_path):
-    assert zm.slug_proyecto("V5_ MOLTENI VILLA- CASA.dwg") == "v5_molteni_villa_casa"
+    assert zm.slug_proyecto("V5_ PROYECTO DEMO- CASA.dwg") == "v5_proyecto_demo_casa"
     p = zm.perfil_vacio()
     p["roles_bloques"]["X"] = "cama"
     zm.guardar_perfil(tmp_path, "Mi Proyecto.dwg", p)
@@ -196,7 +196,7 @@ def test_clave_de_cache_cambia_con_dibujo_objetos_y_perfil():
 @pytest.mark.parametrize("archivo", ["zonas_motor.py", "sondas/sonda_zonas.py", "vocabulario_espacios.json"])
 def test_el_escaner_no_lleva_datos_de_un_proyecto_concreto(archivo):
     src = (RAIZ / archivo).read_text(encoding="utf-8").lower()
-    for prohibido in ("gruppo", "simbolo-", "dtjrtj", "molteni", "schaller", "4203.8", "1466.32", "villa"):
+    for prohibido in ("gruppo", "simbolo-", "dtjrtj", "schaller", "4203.8", "1466.32", "villa"):
         assert prohibido not in src, f"{prohibido!r} en {archivo}: eso va en perfiles/<proyecto>.json"
 
 

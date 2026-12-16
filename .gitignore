@@ -40,3 +40,5 @@ operaciones/
 estado_conexion.json
 ajustes.json
 version_instalada.txt
+# los perfiles de cada plano llevan nombres de proyectos: nunca al repositorio
+perfiles_compartidos/*.json

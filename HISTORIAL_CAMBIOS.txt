@@ -5,7 +5,7 @@ Ultima actualizacion: 24 de Noviembre de 2026 (reorganizado; reemplaza el histor
 
 Archivos de trabajo activos en AutoCAD:
   1. Biblioteca de bloques: bloques_schaller.dwg (milimetros, INSUNITS = 4)
-  2. Plano destino: V5_ MOLTENI VILLA- CASA SCHALLER 20.10.26.dwg (metros, INSUNITS = 6)
+  2. Plano destino: plano_de_prueba.dwg (metros, INSUNITS = 6)
 
 Estructura del repositorio:
   server.py / acad.py ........ servidor MCP y puente COM (cada llamada COM corre en un proceso hijo)
